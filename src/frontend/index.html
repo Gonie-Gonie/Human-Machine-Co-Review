@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>논문 검토</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="folder" viewBox="0 0 24 24">
+      <path d="M3 18V6a1.5 1.5 0 0 1 1.5-1.5h4l2.4 2.5h7.6A1.5 1.5 0 0 1 20 8.5V10M3 18l2.8-7a1.5 1.5 0 0 1 1.4-1h13.2a1 1 0 0 1 1 1.4l-2.5 6.7a2 2 0 0 1-1.9 1.4H4.5A1.5 1.5 0 0 1 3 18Z"/>
+    </symbol>
+    <symbol id="gear" viewBox="0 0 24 24">
+      <path d="m9.9 3.2.5-1.2h3.2l.5 1.2.6 1.5 1.7.9 1.5-.3 1.4-.2 1.6 2.8-.9 1.1-1 1.2v2l1 1.2.9 1.1-1.6 2.8-1.4-.2-1.5-.3-1.7.9-.6 1.5-.5 1.2h-3.2l-.5-1.2-.6-1.5-1.7-.9-1.5.3-1.4.2-1.6-2.8.9-1.1 1-1.2v-2l-1-1.2-.9-1.1 1.6-2.8 1.4.2 1.5.3 1.7-.9Z"/>
+      <circle cx="12" cy="11.3" r="3"/>
+    </symbol>
+    <symbol id="send" viewBox="0 0 24 24">
+      <path d="m21 3-7 18-3.6-7.4L3 10l18-7ZM10.4 13.6 21 3"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24">
+      <path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/>
+    </symbol>
+  </svg>
+  <header class="toolbar">
+    <h1 class="sr-only">논문 검토</h1>
+    <div id="current-file" hidden>
+      <button class="icon-button" id="replace-paper" title="파일 변경" aria-label="파일 변경">
+        <svg aria-hidden="true"><use href="#folder"/></svg>
+      </button>
+      <label for="source" id="file-name"></label>
+    </div>
+    <button class="icon-button" id="open-settings" title="설정" aria-label="설정" aria-haspopup="dialog">
+      <svg aria-hidden="true"><use href="#gear"/></svg>
+    </button>
+  </header>
+  <main>
+    <div id="start">
+      <button class="open-file" id="open-paper" title="파일 열기" aria-label="파일 열기" aria-describedby="formats">
+        <svg aria-hidden="true"><use href="#folder"/></svg>
+      </button>
+      <p id="formats">.docx · .pdf · .tex</p>
+    </div>
+    <p id="notice" class="error" role="status" hidden></p>
+    <div id="workspace" hidden>
+      <form id="review-form" class="pane">
+        <textarea id="source" spellcheck="false" autocomplete="off" aria-label="검토할 원문"></textarea>
+        <div class="actions">
+          <span id="destination"></span>
+          <button class="icon-button primary" id="submit" type="submit" title="검토 (Ctrl+Enter)" aria-label="검토" aria-keyshortcuts="Control+Enter">
+            <svg aria-hidden="true"><use id="submit-icon" href="#send"/></svg>
+          </button>
+        </div>
+      </form>
+      <section class="pane feedback" aria-labelledby="result-title">
+        <h2 id="result-title">검토 의견</h2>
+        <div class="result" tabindex="0">
+          <p id="status" role="status"></p>
+          <div id="review-text" hidden></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-heading">
+      <h2 id="settings-title">설정</h2>
+      <button type="button" class="icon-button" id="close-settings" title="닫기" aria-label="닫기">
+        <svg aria-hidden="true"><use href="#close"/></svg>
+      </button>
+    </div>
+    <fieldset id="settings-fields" disabled>
+      <label for="provider">회사</label><select id="provider"></select>
+      <label for="model">모델</label><select id="model"></select>
+      <label for="effort">추론</label><select id="effort"></select>
+      <label for="api-key">API 키</label>
+      <div class="key-field">
+        <input id="api-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="key-status">
+        <div class="key-meta">
+          <span id="key-status"></span>
+          <label id="remove-row" hidden><input id="remove-key" type="checkbox">키 삭제</label>
+        </div>
+      </div>
+    </fieldset>
+    <p id="settings-status" role="status" class="error" hidden></p>
+    <div class="dialog-footer">
+      <button type="button" class="icon-button primary" id="save-settings" title="저장" aria-label="저장" disabled>
+        <svg aria-hidden="true"><use href="#save"/></svg>
+      </button>
+    </div>
+  </dialog>
+</body>
+</html>

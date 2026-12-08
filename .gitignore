@@ -1,0 +1,8 @@
+/temp/*
+!/temp/.gitkeep
+/output/*
+!/output/.gitkeep
+/env/*
+!/env/.gitkeep
+.env
+/src/*.syso

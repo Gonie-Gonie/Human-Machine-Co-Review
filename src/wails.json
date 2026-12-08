@@ -1,0 +1,18 @@
+{
+  "version": "2",
+  "name": "human-machine-co-review",
+  "outputfilename": "human-machine-co-review",
+  "frontend:dir": "frontend",
+  "assetdir": "frontend",
+  "wailsjsdir": "../temp",
+  "build:dir": "../temp/build",
+  "author": {
+    "name": "Gonie-Gonie"
+  },
+  "info": {
+    "productName": "human-machine-co-review",
+    "productVersion": "0.2.0",
+    "companyName": "Gonie-Gonie",
+    "copyright": ""
+  }
+}
