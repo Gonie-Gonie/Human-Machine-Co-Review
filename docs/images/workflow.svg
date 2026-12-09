@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 338" width="1152" height="338" role="img" aria-labelledby="title desc">
+  <title id="title">Human-machine co-review workflow</title>
+  <desc id="desc">Open a manuscript and choose review criteria. AI produces a three-part summary and evidence-linked findings. The reviewer accepts or rejects findings, organizes major and minor comments, and adds notes. AI drafts from accepted findings and notes, then refines the draft using annotations and notes. The reviewer copies the final review text. The full manuscript is not resent for drafting.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #252628; }
+      .title { font-size: 22px; font-weight: 700; }
+      .step { font-size: 12px; font-weight: 700; letter-spacing: 1px; fill: #56585b; }
+      .heading { font-size: 20px; font-weight: 700; }
+      .body { font-size: 16px; font-weight: 400; fill: #41474a; }
+      .output { font-size: 12px; font-weight: 700; letter-spacing: .35px; fill: #56585b; }
+      .meta { font-size: 15px; fill: #56585b; }
+      .accent { fill: #216b66; }
+      .icon { fill: none; stroke: #41474a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .human-icon { fill: none; stroke: #216b66; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect width="1152" height="338" rx="10" fill="#f5f6f6"/>
+  <text class="title" x="24" y="39">From manuscript to reviewer-controlled review</text>
+
+  <!-- 01: manuscript and selected criteria -->
+  <g transform="translate(24 60)">
+    <rect width="246" height="232" rx="5" fill="#fff" stroke="#b9bbbe"/>
+    <path d="M5 0h236a5 5 0 0 1 5 5v1H0V5a5 5 0 0 1 5-5Z" fill="#252628"/>
+    <text class="step" x="16" y="29">01 · INPUT</text>
+    <g class="icon" transform="translate(195 14)">
+      <path d="M2 1h15l9 9v23H2zM17 1v9h9M7 18h14M7 23h14M7 28h9"/>
+    </g>
+    <text class="heading" x="16" y="62">Open manuscript</text>
+    <text class="body" x="16" y="92">Word / PDF / LaTeX</text>
+    <text class="body" x="16" y="118">Select journal and criteria</text>
+    <text class="body" x="16" y="144">Add custom guidance</text>
+    <path d="M16 184h214" stroke="#d5d6d7"/>
+    <text class="output" x="16" y="208">TEXT + CHECKED CRITERIA</text>
+  </g>
+
+  <!-- 02: machine analysis and linked evidence -->
+  <g transform="translate(310 60)">
+    <rect width="246" height="232" rx="5" fill="#fff" stroke="#b9bbbe"/>
+    <path d="M5 0h236a5 5 0 0 1 5 5v1H0V5a5 5 0 0 1 5-5Z" fill="#252628"/>
+    <text class="step" x="16" y="29">02 · AI</text>
+    <g class="icon" transform="translate(196 15)">
+      <path d="M2 3h14l7 7v22H2zM16 3v7h7M7 15h6M7 21h3"/>
+      <circle cx="19" cy="23" r="5" fill="#fff"/>
+      <path d="m23 27 5 5"/>
+    </g>
+    <text class="heading" x="16" y="62">Analyze</text>
+    <text class="body" x="16" y="92">Three-part summary</text>
+    <text class="body" x="16" y="118">Evidence-linked findings</text>
+    <text class="body" x="16" y="144">Jump to source passages</text>
+    <path d="M16 184h214" stroke="#d5d6d7"/>
+    <text class="output" x="16" y="208">REVIEW CANDIDATES</text>
+  </g>
+
+  <!-- 03: reviewer retains control -->
+  <g transform="translate(596 60)">
+    <rect width="246" height="232" rx="5" fill="#edf7f5" stroke="#287e78" stroke-width="2"/>
+    <path d="M5 0h236a5 5 0 0 1 5 5v1H0V5a5 5 0 0 1 5-5Z" fill="#287e78"/>
+    <text class="step accent" x="16" y="29">03 · HUMAN</text>
+    <g class="human-icon" transform="translate(195 13)">
+      <circle cx="11" cy="9" r="7"/>
+      <path d="M1 32v-5a10 10 0 0 1 10-10h4M17 27l4 4 9-12"/>
+    </g>
+    <text class="heading accent" x="16" y="62">Review &amp; decide</text>
+    <text class="body" x="16" y="92">Accept / reject / pending</text>
+    <text class="body" x="16" y="118">Group and order findings</text>
+    <text class="body" x="16" y="144">Major / Minor comments</text>
+    <text class="body" x="16" y="168">Add review notes</text>
+    <path d="M16 184h214" stroke="#b0ccc8"/>
+    <text class="output accent" x="16" y="208">ACCEPTED FINDINGS + NOTES</text>
+  </g>
+
+  <!-- 04: accepted material only, then final text -->
+  <g transform="translate(882 60)">
+    <rect width="246" height="232" rx="5" fill="#fff" stroke="#b9bbbe"/>
+    <path d="M5 0h236a5 5 0 0 1 5 5v1H0V5a5 5 0 0 1 5-5Z" fill="#252628"/>
+    <text class="step" x="16" y="29">04 · AI + HUMAN</text>
+    <g class="icon" transform="translate(195 14)">
+      <path d="M2 2h18v12M2 2v30h26v-9M7 10h8M7 16h8M7 22h5M7 27h5"/>
+      <path d="m17 27 2-7L29 10l5 5-10 10zM26 13l5 5"/>
+    </g>
+    <text class="heading" x="16" y="62">Draft &amp; refine</text>
+    <text class="body" x="16" y="92">Draft overall + numbered</text>
+    <text class="body" x="16" y="113">Major / Minor comments</text>
+    <text class="body" x="16" y="144">Refine with annotations</text>
+    <text class="body" x="16" y="165">and overall notes</text>
+    <path d="M16 184h214" stroke="#d5d6d7"/>
+    <text class="output" x="16" y="208">COPY FINAL REVIEW TEXT</text>
+  </g>
+
+  <g fill="none" stroke="#777d80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M280 176h20m-7-7 7 7-7 7"/>
+    <path d="M566 176h20m-7-7 7 7-7 7"/>
+  </g>
+  <path d="M852 176h20m-7-7 7 7-7 7" fill="none" stroke="#287e78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <circle cx="32" cy="315" r="7" fill="#287e78"/>
+  <path d="m28.8 315 2 2 4.2-4.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="meta" x="47" y="320">The full manuscript is not resent for drafting; refinement uses the current draft and its notes.</text>
+</svg>
