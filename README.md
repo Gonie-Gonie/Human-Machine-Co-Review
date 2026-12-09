@@ -4,9 +4,9 @@ Word, PDF, LaTeX 논문을 불러와 선택한 AI 모델에 검토를 요청하�
 
 ## 다운로드
 
-[GitHub Releases](https://github.com/Gonie-Gonie/Human-Machine-Co-Review/releases)에서 최신 버전의 Windows x64 ZIP을 내려받습니다. [v0.1.0 릴리스](https://github.com/Gonie-Gonie/Human-Machine-Co-Review/releases/tag/v0.1.0)의 배포 파일은 `human-machine-co-review-v0.1.0-windows-amd64.zip`과 검증용 `human-machine-co-review-v0.1.0-windows-amd64.zip.sha256`입니다.
+[GitHub Releases](https://github.com/Gonie-Gonie/Human-Machine-Co-Review/releases)에서 최신 버전의 Windows x64 ZIP을 내려받습니다. [v0.1.1 릴리스](https://github.com/Gonie-Gonie/Human-Machine-Co-Review/releases/tag/v0.1.1)의 배포 파일은 `human-machine-co-review-v0.1.1-windows-amd64.zip`과 검증용 `human-machine-co-review-v0.1.1-windows-amd64.zip.sha256`입니다.
 
-ZIP을 풀고 `human-machine-co-review.exe`를 실행하세요. Microsoft Edge WebView2 Runtime이 필요하며 앱 설정에서 사용할 AI 공급자와 개인 API 키를 등록합니다. 실행 파일을 사용하는 데 Go 개발 환경은 필요하지 않습니다. [릴리스 노트](docs/releases/v0.1.0.md) · [변경 이력](CHANGELOG.md)
+ZIP을 풀고 `human-machine-co-review.exe`를 실행하세요. Microsoft Edge WebView2 Runtime이 필요하며 앱 설정에서 사용할 AI 공급자와 개인 API 키를 등록합니다. 실행 파일을 사용하는 데 Go 개발 환경은 필요하지 않습니다. [릴리스 노트](docs/releases/v0.1.1.md) · [변경 이력](CHANGELOG.md)
 
 ## 논문 검토
 
@@ -14,15 +14,15 @@ ZIP을 풀고 `human-machine-co-review.exe`를 실행하세요. Microsoft Edge W
 2. 오른쪽 위 **AI 관리**에서 회사, 모델, 추론 수준을 선택하고 API 키를 저장합니다. OpenAI(GPT), Google(Gemini), Anthropic(Claude), xAI(Grok)를 지원합니다. 개인 지시사항도 설정할 수 있습니다. **일반 설정**에서 앱 인터페이스의 언어, 검토 의견의 언어, 최종 리뷰 언어를 각각 선택합니다. 기본값은 영어, 자동, 영어입니다. 앱 언어는 영어·한국어·일본어·스페인어·프랑스어·독일어·포르투갈어·이탈리아어·러시아어·인도네시아어를 지원하며, 생성할 답변 언어와 별도로 저장됩니다.
 3. 원문 패널 하단의 검색형 저널 선택창에서 투고처를 선택한 뒤 **분석 항목** 팝업에서 보낼 항목을 체크합니다. 항목에 마우스를 올리면 팝업의 별도 영역에 지시사항이 표시됩니다. 우하단 **AI 분석**이나 **Ctrl+Enter**로 요청을 보내면 가운데 패널에 분석 결과가 표시됩니다. 같은 버튼으로 다시 분석할 수 있습니다.
 
-체크한 항목의 이름·지시사항과 원문 전체의 텍스트를 보냅니다. 분석·작성·다듬기 중에는 현재 진행 상태와 공급자가 반환하는 공개 추론 요약·중간 안내의 최근 한 줄을 표시합니다. 요약을 제공하지 않는 모델이나 설정에서는 진행 상태만 표시합니다. 응답이 완료되면 요약과 검토 항목별 의견을 카드로 표시합니다. 응답 형식이 맞지 않거나 결과 전송이 중단되면 경고와 함께 받은 답변 원문을 표시합니다.
+체크한 항목의 이름·지시사항과 원문 전체의 텍스트를 보냅니다. 분석·작성·다듬기 중에는 경과 시간, 현재 진행 상태와 공급자가 반환하는 공개 추론 요약·중간 안내의 최근 한 줄을 표시합니다. 공개 안내 없이 최종 응답을 수신하는 경우에는 그 상태를 별도로 표시합니다. 제공 여부는 모델, 설정, API 계정에 따라 달라집니다. [스트리밍 API 참고](docs/streaming.md) 분석이 완료되면 메시지, 실험 방법론과 데이터, 정량적 결과로 구분된 요약과 검토 항목별 의견 카드를 표시합니다. 응답 형식이 맞지 않거나 결과 전송이 중단되면 경고와 함께 받은 답변 원문을 표시합니다.
 
 의견 카드를 선택하면 관련 본문 범위가 강조되고 원문 스크롤바 옆에 번호가 표시됩니다. 번호나 카드의 참고 본문을 클릭하면 해당 위치로 이동하며, 참고 본문 위에 마우스를 올리면 관련성 설명을 볼 수 있습니다. 위치를 확인할 수 없는 의견에는 이동 링크를 제공하지 않습니다.
 
 카드 오른쪽 위의 수락·거절 버튼으로 의견을 결정하고 아래에 메모를 남길 수 있습니다. 반대 버튼을 누르면 결정이 전환되고, 선택한 버튼을 다시 누르면 보류로 돌아갑니다. 하단에 각 결정의 건수가 표시됩니다. 결정과 메모는 현재 분석 결과에서 유지됩니다.
 
 4. 분석이 완료되면 가운데 패널 오른쪽에 의견 정리 영역이 나타납니다. 수락한 의견의 제목은 **Minor**에 추가되며 제목을 클릭하면 분석 결과의 해당 카드로 이동합니다. 카드 사이의 가로선에 드롭하면 순서와 Major/Minor를 바꿀 수 있고, 카드 가운데에 드롭하면 의견이 하나의 그룹으로 묶입니다. 그룹 전체는 상단 손잡이로 옮기고, 개별 제목은 드래그해 분리할 수 있습니다. 필요하면 종합 메모와 묶음 메모를 작성합니다.
-5. 가운데 패널 하단의 **AI 작성**을 누르면 수락한 의견만 현재 순서와 분류에 따라 개별·묶음·종합 메모와 함께 전송합니다. 원문 전체를 다시 보내지 않습니다. 오른쪽 패널에는 총평과 번호가 붙은 Major/Minor 의견이 설정한 언어로 작성되어 일반 텍스트로 표시됩니다. 최종 리뷰는 JSON 형식으로 제한하지 않으므로 그대로 복사할 수 있습니다. 의견 구성이나 메모를 수정하면 다시 작성하라는 안내가 표시됩니다.
-6. 최종 리뷰의 문장을 선택한 뒤 메모 아이콘을 누르면 선택 범위에 메모를 달 수 있습니다. 메모 표시를 가리키면 내용과 수정·삭제 버튼이 나타납니다. 하단에 종합 메모를 입력할 수도 있습니다. **다듬기**는 현재 리뷰와 선택 범위별 메모, 종합 메모를 전송해 수정본을 작성합니다. 성공하면 수정본으로 대체하고 메모를 초기화하며, 요청이 실패하면 기존 리뷰와 메모를 유지합니다.
+5. 가운데 패널 하단의 **AI 작성**을 누르면 수락한 의견만 현재 순서와 분류에 따라 개별·묶음·종합 메모와 함께 전송합니다. 원문 전체를 다시 보내지 않습니다. 오른쪽 패널에는 총평과 번호가 붙은 Major/Minor 의견이 설정한 언어로 작성되어 일반 텍스트로 표시됩니다. 최종 리뷰 패널 하단의 복사 아이콘으로 메모나 경고를 제외한 리뷰 본문만 클립보드에 복사할 수 있습니다. 의견 구성이나 메모를 수정하면 다시 작성하라는 안내가 표시됩니다.
+6. 최종 리뷰의 문장을 선택한 뒤 메모 아이콘을 누르면 선택 범위에 메모를 달 수 있습니다. 메모 표시를 가리키면 내용과 수정·삭제 버튼이 나타납니다. 하단에 종합 메모를 입력할 수도 있습니다. **AI 다듬기**는 현재 리뷰와 선택 범위별 메모, 종합 메모를 전송해 수정본을 작성합니다. 성공하면 수정본으로 대체하고 메모를 초기화하며, 요청이 실패하면 기존 리뷰와 메모를 유지합니다.
 
 | 입력 형식 | 읽는 내용 |
 | --- | --- |
@@ -65,6 +65,8 @@ API 요청은 Go에서 선택한 회사의 공식 HTTPS 주소로 직접 보냅�
 
 사용량은 `%LOCALAPPDATA%\human-machine-co-review\usage-v1.dpapi`에 현재 Windows 사용자 계정으로 암호화해 저장합니다. 문서의 파일명만 기록하며 원문, 메모, API 키, 전체 경로는 저장하지 않습니다.
 
+API 요청이 끝나기 전에 앱을 종료하면 사용량 응답을 받거나 기록을 저장하지 못할 수 있습니다. 앱에 기록이 없더라도 이미 처리한 입력·추론·출력 토큰에 대해 공급자가 과금할 수 있으므로 실제 청구 내역은 해당 API 공급자의 사용량 대시보드에서 확인하세요.
+
 ## 개발과 배포
 
 Windows에서 Go와 Microsoft Edge WebView2 Runtime을 사용합니다. Go 1.21 이상에서 도구 체인 자동 선택을 사용하면 `src/go.mod`가 지정한 최소 버전인 Go 1.27.3을 내려받습니다. [Go 다운로드](https://go.dev/dl/) · [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)
@@ -83,15 +85,15 @@ Windows에서 Go와 Microsoft Edge WebView2 Runtime을 사용합니다. Go 1.21 
 | `.\run.cmd build` | `output/human-machine-co-review.exe` 생성 |
 | `.\run.cmd release` | 테스트와 빌드 후 `output/release/`에 버전별 ZIP과 SHA-256 체크섬 생성 |
 
-릴리스 버전은 `src/wails.json`의 `info.productVersion`에서 관리합니다. v0.1.0의 배포 파일을 Windows amd64 환경에서 재현하려면 다음 명령을 실행하세요.
+릴리스 버전은 `src/wails.json`의 `info.productVersion`에서 관리합니다. v0.1.1의 배포 파일을 Windows amd64 환경에서 재현하려면 다음 명령을 실행하세요.
 
 ```powershell
 .\run.cmd setup
 .\run.cmd release
-Get-FileHash .\output\release\human-machine-co-review-v0.1.0-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\output\release\human-machine-co-review-v0.1.1-windows-amd64.zip -Algorithm SHA256
 ```
 
-생성된 `output/release/human-machine-co-review-v0.1.0-windows-amd64.zip.sha256`의 해시와 비교해 ZIP의 무결성을 확인할 수 있습니다. ZIP에는 EXE, `RELEASE_NOTES.md`, `NOTICE.txt` 및 `licenses/` 아래의 번들된 프런트엔드·Go 의존성의 라이선스 고지가 포함됩니다. 원본 릴리스 노트는 `docs/releases/v0.1.0.md`이며 버전별 변경 이력은 `CHANGELOG.md`에 기록합니다.
+생성된 `output/release/human-machine-co-review-v0.1.1-windows-amd64.zip.sha256`의 해시와 비교해 ZIP의 무결성을 확인할 수 있습니다. ZIP에는 EXE, `RELEASE_NOTES.md`, `NOTICE.txt` 및 `licenses/` 아래의 번들된 프런트엔드·Go 의존성의 라이선스 고지가 포함됩니다. 원본 릴리스 노트는 `docs/releases/v0.1.1.md`이며 버전별 변경 이력은 `CHANGELOG.md`에 기록합니다.
 
 새 릴리스는 버전 변경과 문서를 커밋·푸시한 다음 같은 커밋에 `v<version>` 태그를 만들고 GitHub Release의 제목·태그·릴리스 노트를 해당 버전과 일치시키세요. 생성한 ZIP과 SHA-256 체크섬을 Release assets에 첨부합니다. 로컬 환경 파일이나 API 키, 사용량 기록은 배포 ZIP에 포함하지 않습니다.
 

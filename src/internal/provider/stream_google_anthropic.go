@@ -18,10 +18,13 @@ func configureGoogleStream(config map[string]any, modelID, effort string, format
 		thinking["thinkingLevel"] = effort
 	}
 	knownSummary := knownGemini
-	// The Flash alias and earlier Gemini thinking models can appear through
-	// model discovery even though they are not in the offline catalog.
+	// Key-specific model discovery may expose documented thinking models
+	// outside the offline catalog. Their default-only local effort setting
+	// does not imply they lack thinking; the deprecated 3.5/3.7 Flash IDs
+	// route to thinking-enabled successors.
 	switch modelDate.ReplaceAllString(modelID, "") {
-	case "gemini-flash-latest", "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite":
+	case "gemini-4-argon", "gemini-3.5-flash", "gemini-3.7-flash",
+		"gemini-flash-latest", "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite":
 		knownSummary = true
 	}
 	if knownSummary {
@@ -75,6 +78,8 @@ func consumeGoogle(body io.Reader, emit ProgressFunc) (string, error) {
 func consumeGoogleWithUsage(body io.Reader, emit ProgressFunc, capture *usageCapture) (string, error) {
 	var answer strings.Builder
 	var finishReason string
+	var hasThought bool
+	phase := phaseEmitter(emit)
 	err := readSSE(body, func(event string, data []byte) error {
 		if event == "error" {
 			return errors.New("Google 응답 스트림에서 오류가 발생했습니다.")
@@ -108,6 +113,13 @@ func consumeGoogleWithUsage(body io.Reader, emit ProgressFunc, capture *usageCap
 				continue
 			}
 			for _, part := range candidate.Content.Parts {
+				// The first thinking part may have no public summary text yet.
+				if part.Thought && !hasThought {
+					hasThought = true
+					if part.Text == "" {
+						phase(statusReasoning)
+					}
+				}
 				if part.Text == "" {
 					continue
 				}
@@ -146,6 +158,8 @@ func consumeAnthropicWithUsage(body io.Reader, emit ProgressFunc, capture *usage
 	var answer strings.Builder
 	var stopReason string
 	completed := false
+	phase := phaseEmitter(emit)
+	streamComplete := errors.New("message completed")
 	err := readSSE(body, func(event string, data []byte) error {
 		var frame struct {
 			Type    string `json:"type"`
@@ -178,6 +192,7 @@ func consumeAnthropicWithUsage(body io.Reader, emit ProgressFunc, capture *usage
 		}
 		switch frame.Type {
 		case "message_start":
+			phase(statusGenerating)
 			capture.anthropicUsage(frame.Message.Model, frame.Message.Usage, false)
 		case "content_block_start":
 			blocks[frame.Index] = frame.ContentBlock.Type
@@ -188,9 +203,13 @@ func consumeAnthropicWithUsage(body io.Reader, emit ProgressFunc, capture *usage
 					emit("answer", text)
 				}
 			case "thinking":
+				phase(statusReasoning)
 				if text := frame.ContentBlock.Thinking; text != "" {
 					emit("thought", text)
 				}
+			case "redacted_thinking":
+				// A redacted block indicates reasoning but never exposes its data.
+				phase(statusReasoning)
 			}
 		case "content_block_delta":
 			switch frame.Delta.Type {
@@ -215,10 +234,12 @@ func consumeAnthropicWithUsage(body io.Reader, emit ProgressFunc, capture *usage
 		case "message_stop":
 			completed = true
 			capture.finishAnthropic()
+			// This is the final event. Do not wait for the HTTP stream to close.
+			return streamComplete
 		}
 		return nil
 	})
-	if err != nil {
+	if err != nil && !errors.Is(err, streamComplete) {
 		return answer.String(), err
 	}
 	if stopReason == "max_tokens" {

@@ -66,6 +66,11 @@ func generate(ctx context.Context, transport http.RoundTripper, providerID, mode
 	if err != nil {
 		return "", errors.New("검토 요청을 준비할 수 없습니다.")
 	}
+	// A non-streaming model can take a long time before returning any body.
+	// Do not promise thought summaries for a model without a streaming API.
+	if (providerID == "openai" || providerID == "xai") && !responsesCanStream(providerID, modelID) {
+		emit("status", statusNonStreaming)
+	}
 	client := http.Client{
 		Transport: transport,
 		Timeout:   10 * time.Minute,
@@ -79,8 +84,8 @@ func generate(ctx context.Context, transport http.RoundTripper, providerID, mode
 	}
 	resp, err := sendReviewRequest(&client, req, providerID, emit)
 	if err != nil {
-		if errors.Is(err, context.DeadlineExceeded) {
-			return "", errors.New("응답 시간이 초과됐습니다. 다시 시도하세요.")
+		if isResponseTimeout(err) {
+			return "", responseTimeout()
 		}
 		return "", errors.New("네트워크 연결을 확인하세요.")
 	}
@@ -96,7 +101,7 @@ func generate(ctx context.Context, transport http.RoundTripper, providerID, mode
 			return "", fmt.Errorf("검토 요청 실패 (HTTP %d)", resp.StatusCode)
 		}
 	}
-	reply, err := readReviewReplyWithUsage(providerID, resp, emit, capture)
+	reply, err := readReviewReplyForModel(providerID, modelID, resp, emit, capture)
 	if err != nil {
 		return reply, err
 	}
@@ -167,10 +172,14 @@ func readReviewReply(providerID string, resp *http.Response, emit ProgressFunc) 
 }
 
 func readReviewReplyWithUsage(providerID string, resp *http.Response, emit ProgressFunc, capture *usageCapture) (string, error) {
+	return readReviewReplyForModel(providerID, "", resp, emit, capture)
+}
+
+func readReviewReplyForModel(providerID, modelID string, resp *http.Response, emit ProgressFunc, capture *usageCapture) (string, error) {
 	if strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "text/event-stream") {
 		switch providerID {
 		case "openai", "xai":
-			return consumeResponsesWithUsage(resp.Body, emit, capture)
+			return consumeResponsesForModel(resp.Body, emit, capture, providerID, modelID)
 		case "google":
 			return consumeGoogleWithUsage(resp.Body, emit, capture)
 		case "anthropic":
@@ -180,6 +189,9 @@ func readReviewReplyWithUsage(providerID string, resp *http.Response, emit Progr
 	// A few models offer only a normal, completed response.
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes+1))
 	if err != nil || len(body) > maxResponseBytes {
+		if isResponseTimeout(err) {
+			return "", responseTimeout()
+		}
 		return "", errors.New("응답을 읽을 수 없습니다.")
 	}
 	capture.readNormalUsage(body)
@@ -188,6 +200,17 @@ func readReviewReplyWithUsage(providerID string, resp *http.Response, emit Progr
 		emit("answer", reply)
 	}
 	return reply, err
+}
+
+func responsesInstructions(providerID, modelID, instructions string) string {
+	// GPT-6 Responses messages can carry an explicit commentary phase. Ask
+	// for a short public preamble only when separate commentary is available.
+	// https://developers.openai.com/api/docs/guides/reasoning
+	base := strings.TrimSuffix(modelDate.ReplaceAllString(modelID, ""), "-latest")
+	if providerID == "openai" && (strings.HasPrefix(base, "gpt-6-") || strings.HasPrefix(base, "gpt-6.")) {
+		return instructions + "\n\n" + prompts.PublicProgressInstruction()
+	}
+	return instructions
 }
 
 func newRequest(ctx context.Context, providerID, modelID, effort, key, text, instructions string, format outputFormat) (*http.Request, error) {
@@ -207,7 +230,7 @@ func newRequest(ctx context.Context, providerID, modelID, effort, key, text, ins
 		headers.Set("Authorization", "Bearer "+key)
 		payload = map[string]any{
 			"model":             modelID,
-			"input":             []message{{"system", instructions}, {"user", text}},
+			"input":             []message{{"system", responsesInstructions(providerID, modelID, instructions)}, {"user", text}},
 			"store":             false,
 			"max_output_tokens": maxReviewOutputTokens,
 		}

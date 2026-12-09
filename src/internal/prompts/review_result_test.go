@@ -57,7 +57,11 @@ func TestParseReviewResult(t *testing.T) {
 		test.ref.Resolved = !test.ok
 		finding.References = append(finding.References, test.ref)
 	}
-	result := ReviewResult{Summary: "Overall summary", Groups: []ResultGroup{
+	result := ReviewResult{Summary: ReviewSummary{
+		Message:         "The study examines the effect of ventilation.",
+		MethodologyData: "Two ventilation rates were simulated.",
+		Results:         "Energy consumption decreased by 12% relative to the reference.",
+	}, Groups: []ResultGroup{
 		{Kind: "custom", Name: name, Findings: []Finding{}},
 		{Kind: "common", Name: name, Findings: []Finding{finding}},
 	}}
@@ -84,20 +88,53 @@ func TestRejectMalformedReviewResult(t *testing.T) {
 	segments := []Segment{{"p1", "Manuscript"}}
 	selected := Selection{Custom: []string{"first", "second"}}
 	custom := []CustomItem{{Name: "first", Instruction: "read"}, {Name: "second", Instruction: "read"}}
+	const summary = `{"summary":{"message":"claim","methodologyData":"methods and data","results":"12%"},`
 	for _, reply := range []string{
 		"",
 		"some plain text",
 		`{"groups":[]}`,
-		`{"summary":"ok","groups":null}`,
-		`{"summary":"ok","groups":[{"kind":"custom","name":"first","findings":[]}]}`,
-		`{"summary":"ok","groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"custom","name":"first","findings":[]}]}`,
-		`{"summary":"ok","groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"common","name":"second","findings":[]}]}`,
-		`{"summary":"ok","groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"custom","name":"second"}]}`,
-		`{"summary":"ok","groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"custom","name":"second","findings":[{"title":"Issue"}]}]}`,
-		`{"summary":"ok","groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"custom","name":"second","findings":[{"title":"Issue","current":"Text","evaluation":"Evaluation","revision":"Edit"}]}]}`,
+		summary + `"groups":null}`,
+		summary + `"groups":[{"kind":"custom","name":"first","findings":[]}]}`,
+		summary + `"groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"custom","name":"first","findings":[]}]}`,
+		summary + `"groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"common","name":"second","findings":[]}]}`,
+		summary + `"groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"custom","name":"second"}]}`,
+		summary + `"groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"custom","name":"second","findings":[{"title":"Issue"}]}]}`,
+		summary + `"groups":[{"kind":"custom","name":"first","findings":[]},{"kind":"custom","name":"second","findings":[{"title":"Issue","current":"Text","evaluation":"Evaluation","revision":"Edit"}]}]}`,
 	} {
 		if _, err := ParseReviewResult(reply, segments, selected, custom); err == nil {
 			t.Errorf("malformed provider output was accepted: %q", reply)
 		}
+	}
+}
+
+func TestReviewSummaryRequiresAllThreeSections(t *testing.T) {
+	segments := []Segment{{"p1", "Manuscript"}}
+	selected := Selection{Custom: []string{"first"}}
+	custom := []CustomItem{{Name: "first", Instruction: "read"}}
+	const groups = `,"groups":[{"kind":"custom","name":"first","findings":[]}]}`
+	for _, summary := range []string{
+		`"legacy one-paragraph summary"`,
+		`null`,
+		`{}`,
+		`{"methodologyData":"methods","results":"numbers"}`,
+		`{"message":"claim","results":"numbers"}`,
+		`{"message":"claim","methodologyData":"methods"}`,
+		`{"message":"claim","methodologyData":"methods","results":" \t\n"}`,
+		`{"message":"claim","methodologyData":"methods","results":12}`,
+	} {
+		if _, err := ParseReviewResult(`{"summary":`+summary+groups, segments, selected, custom); err == nil {
+			t.Errorf("accepted malformed summary: %s", summary)
+		}
+	}
+	// Qualitative manuscripts still need all sections: the model may explicitly
+	// report that data or numerical findings were not available.
+	want := ReviewSummary{"Central claim", "Data not reported.", "Quantitative results not reported."}
+	summary, err := json.Marshal(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := ParseReviewResult(`{"summary":`+string(summary)+groups, segments, selected, custom)
+	if err != nil || got.Summary != want {
+		t.Fatalf("qualitative manuscript summary = %+v, %v", got, err)
 	}
 }

@@ -4,6 +4,15 @@
   margin-left: auto;
   gap: 2px;
 }
+.toolbar-popup-open > .toolbar { position: relative; z-index: 43; }
+.toolbar-settings button[aria-expanded=true] { background: #45474a; }
+#toolbar-popup-overlay {
+  position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 32%);
+}
+#settings-dialog[open], #usage-dialog[open] {
+  position: fixed; inset: 60px 12px 12px; margin: auto; z-index: 41;
+  max-height: calc(100vh - 72px);
+}
 #settings-fields > .personal-instruction-label, #personal-instruction { grid-column: 1 / -1; }
 #personal-instruction {
   width: 100%;

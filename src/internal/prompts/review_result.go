@@ -16,10 +16,16 @@ type Segment struct {
 }
 
 type ReviewResult struct {
-	Summary string        `json:"summary"`
+	Summary ReviewSummary `json:"summary"`
 	Groups  []ResultGroup `json:"groups"`
 	Warning string        `json:"warning,omitempty"`
 	Raw     string        `json:"raw,omitempty"`
+}
+
+type ReviewSummary struct {
+	Message         string `json:"message"`
+	MethodologyData string `json:"methodologyData"`
+	Results         string `json:"results"`
 }
 
 type ResultGroup struct {
@@ -85,7 +91,7 @@ func ReviewRequest(segments []Segment, selected Selection, customItems []CustomI
 	}
 	var guidance strings.Builder
 	for _, item := range embedded.general {
-		if item.name == "작성 지시" || item.name == "개인 검토 지시" || item.name == "개인 작성 지시" || item.name == "다듬기 지시" {
+		if item.name == "작성 지시" || item.name == "개인 검토 지시" || item.name == "개인 작성 지시" || item.name == "다듬기 지시" || item.name == "공개 진행 안내" {
 			continue
 		}
 		fmt.Fprintf(&guidance, "%s: %s\n", item.name, item.value)
@@ -130,7 +136,7 @@ func ParseReviewResult(reply string, segments []Segment, selected Selection, cus
 	if err := json.Unmarshal([]byte(jsonReply(reply)), &result); err != nil {
 		return ReviewResult{}, malformed("JSON")
 	}
-	if !nonempty(result.Summary) || result.Groups == nil {
+	if !nonempty(result.Summary.Message, result.Summary.MethodologyData, result.Summary.Results) || result.Groups == nil {
 		return ReviewResult{}, malformed("요약 또는 검토 항목 누락")
 	}
 	expected := make(map[criterionKey]int, len(checked))

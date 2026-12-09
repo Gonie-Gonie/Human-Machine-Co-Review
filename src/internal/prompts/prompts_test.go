@@ -42,7 +42,7 @@ func walkObject(t *testing.T, data []byte, visit func(string, json.RawMessage)) 
 func TestEmbeddedInstructions(t *testing.T) {
 	var guidance []string
 	walkObject(t, fileJSON(t, "general.json"), func(name string, raw json.RawMessage) {
-		if name == "작성 지시" || name == "개인 검토 지시" || name == "개인 작성 지시" || name == "다듬기 지시" {
+		if name == "작성 지시" || name == "개인 검토 지시" || name == "개인 작성 지시" || name == "다듬기 지시" || name == "공개 진행 안내" {
 			return
 		}
 		var value string
@@ -177,7 +177,7 @@ func TestInvalidCatalog(t *testing.T) {
 	} {
 		t.Run(tc.file+"/"+tc.description, func(t *testing.T) {
 			input := fstest.MapFS{
-				"general.json":  {Data: []byte(`{"응답 형식":"JSON","근거 위치":"cite","작성 지시":"draft","개인 검토 지시":"personal review","개인 작성 지시":"personal draft","다듬기 지시":"polish","style":"brief"}`)},
+				"general.json":  {Data: []byte(`{"응답 형식":"JSON","근거 위치":"cite","작성 지시":"draft","개인 검토 지시":"personal review","개인 작성 지시":"personal draft","다듬기 지시":"polish","공개 진행 안내":"commentary only","style":"brief"}`)},
 				"criteria.json": {Data: []byte(`{"common":{"a":"read"},"A":{"b":"verify"}}`)},
 			}
 			if tc.json == "" {

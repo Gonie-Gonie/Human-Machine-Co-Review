@@ -43,7 +43,7 @@ func TestPolishStreamsPlainReviewText(t *testing.T) {
 		if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
 			t.Fatal(err)
 		}
-		if !payload.Stream || len(payload.Text) != 0 || !reflect.DeepEqual(payload.Input, []message{{"system", system}, {"user", user}}) {
+		if !payload.Stream || len(payload.Text) != 0 || !reflect.DeepEqual(payload.Input, []message{{"system", system + "\n\n" + prompts.PublicProgressInstruction()}, {"user", user}}) {
 			t.Fatalf("incorrect plain prose request: %+v", payload)
 		}
 		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"text/event-stream"}}, Body: io.NopCloser(strings.NewReader(body))}, nil

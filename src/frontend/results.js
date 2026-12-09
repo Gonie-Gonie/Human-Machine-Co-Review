@@ -320,6 +320,7 @@ export function createResults(container, rail, reader, getPreview, decisionSumma
     updateDecisionSummary();
     hideTooltip();
     currentMarkers = [];
+    stream?.dispose();
     stream = undefined;
     container.closest("#result")?.classList.remove("showing-progress");
     container.replaceChildren();
@@ -359,7 +360,16 @@ export function createResults(container, rail, reader, getPreview, decisionSumma
       return;
     }
     const overview = element("section", undefined, "review-summary");
-    overview.append(localElement("h3", "요약"), element("p", result.summary));
+    overview.append(localElement("h3", "요약"));
+    if (result.summary && typeof result.summary === "object") {
+      const fields = element("dl", undefined, "summary-fields");
+      for (const [label, key] of [["메시지", "message"], ["실험 방법론과 데이터", "methodologyData"], ["결과", "results"]]) {
+        fields.append(localElement("dt", label), element("dd", result.summary[key]));
+      }
+      overview.append(fields);
+    } else if (typeof result.summary === "string") {
+      overview.append(element("p", result.summary));
+    }
     container.append(overview);
     for (const group of result.groups) {
       const section = element("section", undefined, "finding-group");

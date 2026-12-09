@@ -1,9 +1,11 @@
 package provider
 
 import (
+	"io"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestGoogleStreamConfiguration(t *testing.T) {
@@ -15,6 +17,11 @@ func TestGoogleStreamConfiguration(t *testing.T) {
 		{"gemini-3.8-flash", "medium", true, map[string]any{"thinkingLevel": "medium", "includeThoughts": true}},
 		{"gemini-3.1-flash-lite", "default", true, map[string]any{"includeThoughts": true}},
 		{"gemini-4-hydrogen", "xhigh", true, map[string]any{"thinkingLevel": "xhigh", "includeThoughts": true}},
+		{"gemini-4-argon", "default", false, map[string]any{"includeThoughts": true}},
+		{"gemini-3.5-flash", "default", false, map[string]any{"includeThoughts": true}},
+		{"gemini-3.7-flash", "default", false, map[string]any{"includeThoughts": true}},
+		{"gemini-flash-latest", "default", false, map[string]any{"includeThoughts": true}},
+		{"gemini-2.5-flash-lite", "default", false, map[string]any{"includeThoughts": true}},
 		{"gemma-4-31b-it", "high", false, map[string]any{"thinkingLevel": "high"}},
 		{"gemma-4-31b-it", "default", false, nil},
 		{"gemini-not-yet-documented", "default", false, nil},
@@ -46,6 +53,9 @@ func TestAnthropicStreamConfiguration(t *testing.T) {
 		{"claude-sonnet-5-5", "medium", true, true},
 		{"claude-opus-5-5", "default", true, true},
 		{"claude-haiku-5-5", "low", true, true},
+		{"claude-sonnet-5-5-latest", "default", true, true},
+		{"claude-opus-5-5-20261101", "high", true, true},
+		{"claude-mythos-5-2", "default", false, true},
 		{"claude-sonnet-4-6", "high", true, true},
 		{"claude-haiku-4-5-20251001", "default", true, false},
 		{"claude-not-yet-documented", "default", false, false},
@@ -114,6 +124,99 @@ func TestConsumeGoogleStreamPartial(t *testing.T) {
 	}
 }
 
+func TestConsumeGoogleReportsThinkingWithoutSummary(t *testing.T) {
+	events := responsesSSE(
+		`{"candidates":[{"content":{"parts":[{"thought":true,"thoughtSignature":"private"}]}}]}`,
+		`{"candidates":[{"content":{"parts":[{"thought":true,"thoughtSignature":"private"}]}}]}`,
+		`{"candidates":[{"content":{"parts":[{"text":"answer"}]},"finishReason":"STOP"}]}`)
+	var progress []string
+	reply, err := consumeGoogle(strings.NewReader(events), func(kind, text string) {
+		progress = append(progress, kind+":"+text)
+	})
+	if err != nil || reply != "answer" || !reflect.DeepEqual(progress, []string{"status:" + statusReasoning, "answer:answer"}) {
+		t.Fatalf("reply=%q, err=%v, progress=%q", reply, err, progress)
+	}
+}
+
+func TestPublicThoughtSummariesArriveBeforeFinalText(t *testing.T) {
+	// Both APIs may withhold summaries, but when the server does stream one it
+	// must reach the UI immediately rather than wait for the final review.
+	for _, tc := range []struct {
+		name         string
+		consume      func(io.Reader, ProgressFunc) (string, error)
+		prefix       string
+		wantProgress []string
+		terminal     string
+	}{
+		{
+			name:    "Google",
+			consume: consumeGoogle,
+			prefix: responsesSSE(
+				`{"candidates":[{"content":{"parts":[{"thought":true,"text":"Public summary"},{"thoughtSignature":"not displayed"}]}}]}`),
+			wantProgress: []string{"thought:Public summary"},
+			terminal: responsesSSE(
+				`{"candidates":[{"content":{"parts":[{"text":"review"}]},"finishReason":"STOP"}]}`),
+		},
+		{
+			name:    "Claude",
+			consume: consumeAnthropic,
+			prefix: responsesSSE(
+				`{"type":"message_start","message":{"content":[]}}`,
+				`{"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}`,
+				`{"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"Public summary"}}`,
+				`{"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"not displayed"}}`,
+				`{"type":"content_block_stop","index":0}`),
+			wantProgress: []string{"status:" + statusGenerating, "status:" + statusReasoning, "thought:Public summary"},
+			terminal: responsesSSE(
+				`{"type":"content_block_start","index":1,"content_block":{"type":"text","text":"review"}}`,
+				`{"type":"content_block_stop","index":1}`,
+				`{"type":"message_delta","delta":{"stop_reason":"end_turn"}}`,
+				`{"type":"message_stop"}`),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			reader, writer := io.Pipe()
+			defer reader.Close()
+			defer writer.Close()
+			progress := make(chan string, 8)
+			finished := make(chan struct{})
+			var reply string
+			var err error
+			go func() {
+				reply, err = tc.consume(reader, func(kind, text string) {
+					progress <- kind + ":" + text
+				})
+				close(finished)
+			}()
+			go func() {
+				_, _ = io.WriteString(writer, tc.prefix)
+			}()
+			for _, want := range tc.wantProgress {
+				select {
+				case got := <-progress:
+					if got != want {
+						t.Fatalf("progress %q, want %q", got, want)
+					}
+				case <-time.After(2 * time.Second):
+					t.Fatal("thought summary waited for final text")
+				}
+			}
+			go func() {
+				_, _ = io.WriteString(writer, tc.terminal)
+				_ = writer.Close()
+			}()
+			select {
+			case <-finished:
+				if reply != "review" || err != nil || len(progress) != 1 || <-progress != "answer:review" {
+					t.Fatalf("reply=%q, err=%v, remaining events=%d", reply, err, len(progress))
+				}
+			case <-time.After(2 * time.Second):
+				t.Fatal("stream did not complete")
+			}
+		})
+	}
+}
+
 func TestConsumeAnthropicStream(t *testing.T) {
 	const events = `event: message_start
 data: {"type":"message_start","message":{"content":[],"stop_reason":null}}
@@ -165,7 +268,7 @@ data: {"type":"message_stop"}
 	if err != nil || answer != "{\"summary\":\"A B\"}\n" {
 		t.Fatalf("answer = %q, error = %v", answer, err)
 	}
-	want := []string{"thought:Reviewing evidence.", "answer:{\"summary\":\"", "answer:A B\"", "answer:}\n"}
+	want := []string{"status:" + statusGenerating, "status:" + statusReasoning, "thought:Reviewing evidence.", "answer:{\"summary\":\"", "answer:A B\"", "answer:}\n"}
 	if !reflect.DeepEqual(progress, want) {
 		t.Fatalf("progress = %v, want %v", progress, want)
 	}
@@ -190,5 +293,30 @@ data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text
 		if answer != "partial answer" || err == nil || strings.Contains(err.Error(), "private provider message") {
 			t.Fatalf("answer = %q, error = %v", answer, err)
 		}
+	}
+}
+
+func TestConsumeAnthropicStopsAtTerminalEvent(t *testing.T) {
+	reader, writer := io.Pipe()
+	defer reader.Close()
+	defer writer.Close()
+	var reply string
+	var err error
+	finished := make(chan struct{})
+	go func() {
+		reply, err = consumeAnthropic(reader, func(string, string) {})
+		close(finished)
+	}()
+	go io.WriteString(writer, responsesSSE(
+		`{"type":"content_block_start","index":0,"content_block":{"type":"text","text":"answer"}}`,
+		`{"type":"message_delta","delta":{"stop_reason":"end_turn"}}`,
+		`{"type":"message_stop"}`))
+	select {
+	case <-finished:
+		if reply != "answer" || err != nil {
+			t.Fatalf("reply=%q, err=%v", reply, err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("consumer waited for HTTP EOF after message_stop")
 	}
 }

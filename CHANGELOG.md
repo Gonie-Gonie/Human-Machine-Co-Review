@@ -4,6 +4,27 @@ Notable changes to human-machine-co-review are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses semantic version numbers.
 
+## [0.1.1] - 2026-12-09
+
+### Added
+
+- Three-part manuscript analysis summary covering the message, experimental methodology and data, and results with an emphasis on quantitative findings.
+- A copy button for the final review text, with success and failure feedback.
+- An elapsed-time clock during AI analysis, drafting, and refinement, including an explicit status when the final response arrives without public progress updates.
+
+### Changed
+
+- The four toolbar buttons toggle their corresponding popups and switch directly between popups.
+- Renamed the final review refinement action to **AI Refine**.
+- Extended public progress compatibility for Responses API events and GPT-6 model variants, Google Gemini model aliases, and Grok 4.7.
+
+### Fixed
+
+- Batched streaming events and limited progress rendering updates to reduce interface load during long AI responses.
+- Reconciled public reasoning summary snapshots and commentary events, preserved the latest public progress text, and improved timeout reporting.
+- Increased the bounded total stream size to accommodate longer response event sequences and completed Claude responses at their terminal event.
+- Set the custom native large and small Windows icons for the taskbar and title bar.
+
 ## [0.1.0] - 2026-12-09
 
 Initial GitHub release.
@@ -27,4 +48,5 @@ Initial GitHub release.
 - Provider-specific model availability, structured output, reasoning summaries, token data, and billing information vary by API and account.
 - AI suggestions need independent reviewer verification; usage estimates may differ from provider invoices.
 
+[0.1.1]: https://github.com/Gonie-Gonie/Human-Machine-Co-Review/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Gonie-Gonie/Human-Machine-Co-Review/releases/tag/v0.1.0

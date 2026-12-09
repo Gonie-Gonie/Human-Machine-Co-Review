@@ -27,13 +27,14 @@
 #result.showing-progress #review-text { min-width: 0; width: 100%; }
 .review-progress { text-align: center; min-width: 0; }
 .review-progress h3 { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
+.review-progress-elapsed { margin-inline-start: 8px; color: var(--muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .review-progress-phase { color: var(--muted); font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
 .review-raw { text-align: justify; white-space: pre-wrap; overflow-wrap: anywhere; }
 .review-warning, #draft-warning { padding: 9px 11px; margin-bottom: 14px; border-left: 3px solid #b47812; color: #855500; background: #fff8e7; }
 .review-summary { margin-bottom: 20px; }
 .review-summary h3, .finding-group h3 { font-size: 13px; margin: 0 0 8px; font-weight: 700; }
-.review-summary p, .finding-fields dd, .reference-list { white-space: pre-wrap; }
-.review-summary p, .finding-fields dd { text-align: justify; font-weight: 400; }
+.review-summary p, .summary-fields dd, .finding-fields dd, .reference-list { white-space: pre-wrap; }
+.review-summary p, .summary-fields dd, .finding-fields dd { text-align: justify; font-weight: 400; }
 .finding-group { margin-top: 18px; }
 .finding-group > h3 { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .finding-group > h3::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
@@ -61,10 +62,10 @@
 .finding-heading { display: block; font-size: 14px; font-weight: 700; text-align: left; width: 100%; padding: 0 0 4px; overflow-wrap: anywhere; }
 .finding-header .finding-heading { flex: 1; min-width: 0; width: auto; }
 .finding-heading:hover:enabled { background: transparent; text-decoration: underline; }
-.finding-fields { margin: 8px 0 0; }
-.finding-fields dt { font-size: 13px; color: #303438; font-weight: 700; margin-top: 12px; }
-.finding-fields dt:not(:first-child) { border-top: 1px solid rgb(80 84 88 / 14%); padding-top: 10px; }
-.finding-fields dd { margin: 4px 0 0; overflow-wrap: anywhere; line-height: 1.65; }
+.summary-fields, .finding-fields { margin: 8px 0 0; }
+.summary-fields dt, .finding-fields dt { font-size: 13px; color: #303438; font-weight: 700; margin-top: 12px; }
+.summary-fields dt:not(:first-child), .finding-fields dt:not(:first-child) { border-top: 1px solid rgb(80 84 88 / 14%); padding-top: 10px; }
+.summary-fields dd, .finding-fields dd { margin: 4px 0 0; overflow-wrap: anywhere; line-height: 1.65; }
 .reference-heading { margin: 13px 0 4px; padding-top: 10px; border-top: 1px solid rgb(80 84 88 / 14%); text-align: left; font-size: 13px; color: #303438; font-weight: 700; }
 .reference-list { list-style: none; padding: 0; margin: 0; }
 .reference-link { display: flex; align-items: baseline; gap: 7px; width: 100%; text-align: left; padding: 4px 0; border-radius: 2px; overflow-wrap: anywhere; }

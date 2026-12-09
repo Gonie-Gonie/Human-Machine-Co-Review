@@ -219,6 +219,12 @@ function closeDialog() {
   customFields.replaceChildren();
   dialog.close();
 }
+
+export function closeSettings() {
+  if (saving) return false;
+  if (dialog.open) closeDialog();
+  return true;
+}
 close.addEventListener("click", closeDialog);
 dialog.addEventListener("cancel", event => {
   event.preventDefault();
@@ -234,7 +240,7 @@ export async function openSettings(next, changed) {
   personalInstruction.value = "";
   customFields.replaceChildren();
   disableControls(true);
-  dialog.showModal();
+  dialog.show();
   try {
     const data = await backend().GetSettings();
     if (id !== loadID) return;

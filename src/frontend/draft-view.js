@@ -10,10 +10,47 @@ export function createDraftView(onChange) {
   const text = document.querySelector("#draft-text");
   const noteArea = document.querySelector("#polish-notes");
   const overall = document.querySelector("#polish-overall");
+  const copy = document.querySelector("#copy-review");
+  const copyStatus = document.querySelector("#copy-review-status");
+  const copyIcon = copy.querySelector("use");
   const notes = createDraftNotes({onChange});
   let stream;
   let complete = false, stale = false;
+  let copyTimer, copyRevision = 0;
   overall.addEventListener("input", onChange);
+
+  function copyFeedback(key = "리뷰 복사", symbol = "copy", state = "") {
+    copy.dataset.i18nTitle = copy.dataset.i18nLabel = key;
+    copy.title = t(key);
+    copy.setAttribute("aria-label", t(key));
+    copyIcon.setAttribute("href", "#" + symbol);
+    copy.dataset.feedback = state;
+    copyStatus.textContent = state ? t(key) : "";
+  }
+  function resetCopy(disabled) {
+    ++copyRevision;
+    clearTimeout(copyTimer);
+    copyFeedback();
+    copy.disabled = disabled;
+  }
+  copy.addEventListener("click", async () => {
+    if (copy.disabled || content.hidden || !text.textContent.trim()) return;
+    const value = text.textContent;
+    const revision = ++copyRevision;
+    clearTimeout(copyTimer);
+    copyFeedback();
+    copy.disabled = true;
+    let success = false;
+    try {
+      success = await window.runtime.ClipboardSetText(value) === true;
+    } catch { /* The native clipboard may be temporarily unavailable. */ }
+    // A new draft or reset may have replaced the text during the native call.
+    if (revision !== copyRevision) return;
+    copy.disabled = false;
+    if (success) copyFeedback("복사됨", "accept", "success");
+    else copyFeedback("복사할 수 없습니다.", "close", "error");
+    copyTimer = setTimeout(() => copyFeedback(), 1500);
+  });
 
   function setWarning(message = "") {
     warning.dataset.i18n = message;
@@ -21,6 +58,8 @@ export function createDraftView(onChange) {
     warning.hidden = !message;
   }
   function reset() {
+    resetCopy(true);
+    stream?.dispose();
     stream = undefined;
     complete = stale = false;
     notes.setEnabled(false);
@@ -34,6 +73,8 @@ export function createDraftView(onChange) {
     setWarning();
   }
   function begin(polishing = false) {
+    resetCopy(true);
+    stream?.dispose();
     notes.setEnabled(false);
     noteArea.hidden = true;
     content.hidden = true;
@@ -43,10 +84,12 @@ export function createDraftView(onChange) {
     return stream;
   }
   function finish() {
+    stream?.dispose();
     stream = undefined;
     progress.replaceChildren();
     progress.hidden = true;
     content.hidden = false;
+    resetCopy(!text.textContent.trim());
     pane.setAttribute("aria-busy", "false");
     content.scrollTop = 0;
     noteArea.hidden = !complete;

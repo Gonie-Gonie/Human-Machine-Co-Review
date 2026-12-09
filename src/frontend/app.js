@@ -1,11 +1,12 @@
 import "./split-pane.js";
 import { renderDocument } from "./reader.js";
-import { backend, openSettings } from "./settings.js";
+import { backend, openSettings, closeSettings } from "./settings.js";
 import { createResults } from "./results.js";
 import { createReviewBoard } from "./review-board.js";
 import { createDraftView } from "./draft-view.js";
 import { enhanceSearchSelect } from "./search-select.js";
 import { createUsageHistory } from "./usage-history.js";
+import { createToolbarPopups } from "./toolbar-popups.js";
 import { t, setLanguage, onLanguageChange, translateDOM } from "./i18n.js";
 
 const reader = document.querySelector("#reader");
@@ -279,9 +280,15 @@ function showPreview() {
   reader.scrollTop = 0;
 }
 
-aiSettings.addEventListener("click", () => { setCriteriaOpen(false); openSettings("api", setSettings); });
-reviewItems.addEventListener("click", () => { setCriteriaOpen(false); openSettings("items", setSettings); });
-generalSettings.addEventListener("click", () => { setCriteriaOpen(false); openSettings("general", setSettings); });
+const toolbarPopups = createToolbarPopups(() => {
+  setCriteriaOpen(false);
+  journalSearch.close(false);
+});
+const settingsDialog = document.querySelector("#settings-dialog");
+for (const [button, page] of [[aiSettings, "api"], [reviewItems, "items"], [generalSettings, "general"]]) {
+  toolbarPopups.register(button, settingsDialog, () => openSettings(page, setSettings), closeSettings);
+}
+toolbarPopups.register(document.querySelector("#open-usage"), document.querySelector("#usage-dialog"), usageHistory.open, usageHistory.close);
 openFile.addEventListener("click", pickPaper);
 replace.addEventListener("click", pickPaper);
 
@@ -415,10 +422,14 @@ void loadInitialLanguage();
 function watchProgress(name, id, view) {
   if (typeof window.runtime?.EventsOn !== "function") return () => {};
   let accepting = true;
-  const off = window.runtime.EventsOn(name, event => {
-    if (!accepting || event?.id !== id) return;
-    if (event.type === "status" && typeof event.text === "string") view.setProgress(event.text);
-    else view.appendProgress(event.type, event.text);
+  const off = window.runtime.EventsOn(name, payload => {
+    if (!accepting) return;
+    const events = Array.isArray(payload) ? payload : [payload];
+    for (const event of events) {
+      if (event?.id !== id) continue;
+      if (event.type === "status" && typeof event.text === "string") view.setProgress(event.text);
+      else view.appendProgress(event.type, event.text);
+    }
   });
   return () => {
     accepting = false;

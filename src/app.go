@@ -308,9 +308,9 @@ func (a *App) Review(segments []prompts.Segment, selected Selection, criteria pr
 	if err != nil {
 		return prompts.ReviewResult{}, err
 	}
-	return reviewPaper(ctx, segments, selected, criteria, data, func(kind, text string) {
-		runtime.EventsEmit(a.ctx, "review:progress", ReviewProgress{ID: requestID, Type: kind, Text: text})
-	})
+	emit, finish := a.progress("review:progress", requestID)
+	defer finish()
+	return reviewPaper(ctx, segments, selected, criteria, data, emit)
 }
 
 func reviewPaper(ctx context.Context, segments []prompts.Segment, selected Selection, criteria prompts.Selection, data settings.Data, emit provider.ProgressFunc) (prompts.ReviewResult, error) {
@@ -328,9 +328,9 @@ func (a *App) Draft(input prompts.DraftInput, selected Selection, requestID stri
 		return prompts.DraftResult{}, err
 	}
 	view := publicSettings(data)
-	return provider.Draft(ctx, selected.Provider, selected.Model, selected.Effort, data.Keys[selected.Provider], input, data.ModelLists, func(kind, text string) {
-		runtime.EventsEmit(a.ctx, "draft:progress", ReviewProgress{ID: requestID, Type: kind, Text: text})
-	}, data.PersonalInstruction, view.DraftLanguage)
+	emit, finish := a.progress("draft:progress", requestID)
+	defer finish()
+	return provider.Draft(ctx, selected.Provider, selected.Model, selected.Effort, data.Keys[selected.Provider], input, data.ModelLists, emit, data.PersonalInstruction, view.DraftLanguage)
 }
 
 func (a *App) Polish(input prompts.PolishInput, selected Selection, requestID string) (prompts.DraftResult, error) {
@@ -339,7 +339,7 @@ func (a *App) Polish(input prompts.PolishInput, selected Selection, requestID st
 		return prompts.DraftResult{}, err
 	}
 	view := publicSettings(data)
-	return provider.Polish(ctx, selected.Provider, selected.Model, selected.Effort, data.Keys[selected.Provider], input, data.ModelLists, func(kind, text string) {
-		runtime.EventsEmit(a.ctx, "polish:progress", ReviewProgress{ID: requestID, Type: kind, Text: text})
-	}, data.PersonalInstruction, view.DraftLanguage)
+	emit, finish := a.progress("polish:progress", requestID)
+	defer finish()
+	return provider.Polish(ctx, selected.Provider, selected.Model, selected.Effort, data.Keys[selected.Provider], input, data.ModelLists, emit, data.PersonalInstruction, view.DraftLanguage)
 }

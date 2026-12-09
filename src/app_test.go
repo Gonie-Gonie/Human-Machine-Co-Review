@@ -325,6 +325,9 @@ func TestReviewPaperRoundTrip(t *testing.T) {
 		{ID: "b2", Text: "Abstract and summary of the experiment."},
 		{ID: "b3", Text: "Measurements were taken hourly for ten days."},
 	}
+	requestedSummary := prompts.ReviewSummary{
+		Message: "The study reports an experiment.", MethodologyData: "Hourly measurements over ten days.", Results: "Quantitative findings not reported.",
+	}
 
 	calls := 0
 	previous := http.DefaultTransport
@@ -356,7 +359,7 @@ func TestReviewPaperRoundTrip(t *testing.T) {
 			t.Fatal("send exactly the chosen custom instructions from the saved settings")
 		}
 		result := prompts.ReviewResult{
-			Summary: "Clarify the measurement period.",
+			Summary: requestedSummary,
 			Groups: []prompts.ResultGroup{
 				{Kind: "common", Name: selected.Common[0], Findings: []prompts.Finding{}},
 				{Kind: "custom", Name: selected.Custom[0], Findings: []prompts.Finding{{
@@ -378,7 +381,7 @@ func TestReviewPaperRoundTrip(t *testing.T) {
 	})
 
 	result, err := reviewPaper(t.Context(), segments, company, selected, data, nil)
-	if err != nil || result.Summary != "Clarify the measurement period." || len(result.Groups) != 2 || len(result.Groups[1].Findings) != 1 || !result.Groups[1].Findings[0].References[0].Resolved || calls != 1 {
+	if err != nil || result.Summary != requestedSummary || len(result.Groups) != 2 || len(result.Groups[1].Findings) != 1 || !result.Groups[1].Findings[0].References[0].Resolved || calls != 1 {
 		t.Fatalf("review round trip returned %+v, %v (%d requests)", result, err, calls)
 	}
 	for _, input := range []struct {

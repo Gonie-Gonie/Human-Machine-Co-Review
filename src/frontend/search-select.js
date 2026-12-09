@@ -78,7 +78,9 @@ export function enhanceSearchSelect(select) {
     const minWidth = select.id === "journal" ? 320 : 240;
     const width = Math.min(Math.max(rect.width, minWidth), viewportWidth - 16);
     const below = viewportHeight - rect.bottom - 12;
-    const above = rect.top - 12;
+    const toolbarBottom = wrapper.closest("dialog") && document.body.classList.contains("toolbar-popup-open")
+      ? document.querySelector(".toolbar").getBoundingClientRect().bottom : 0;
+    const above = rect.top - toolbarBottom - 12;
     const openAbove = below < 245 && above > below;
     popup.style.width = `${width}px`;
     popup.style.left = `${Math.max(8, Math.min(rect.left, viewportWidth - width - 8))}px`;

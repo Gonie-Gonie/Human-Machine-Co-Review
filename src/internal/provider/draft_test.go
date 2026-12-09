@@ -108,7 +108,11 @@ func TestDraftStreamsPlainTextWithEachProvider(t *testing.T) {
 					systemSent = payload["system"].(string)
 					userSent = payload["messages"].([]any)[0].(map[string]any)["content"].(string)
 				}
-				if systemSent != system || userSent != user {
+				wantSystem := system
+				if tc.provider == "openai" {
+					wantSystem += "\n\n" + prompts.PublicProgressInstruction()
+				}
+				if systemSent != wantSystem || userSent != user {
 					t.Fatal("incorrect drafting request")
 				}
 				return &http.Response{
@@ -120,8 +124,12 @@ func TestDraftStreamsPlainTextWithEachProvider(t *testing.T) {
 			got, err := draft(t.Context(), transport, tc.provider, tc.model, "medium", "fixture-key", input, nil, func(kind, text string) {
 				progress = append(progress, kind+":"+text)
 			}, personal, "fr")
+			wantProgress := []string{"thought:Preparing", "answer:" + want.Text}
+			if tc.provider == "anthropic" {
+				wantProgress = append([]string{"status:" + statusReasoning}, wantProgress...)
+			}
 			if err != nil || calls != 1 || !reflect.DeepEqual(got, want) ||
-				!reflect.DeepEqual(progress, []string{"thought:Preparing", "answer:" + want.Text}) {
+				!reflect.DeepEqual(progress, wantProgress) {
 				t.Fatalf("result=%+v, err=%v, calls=%d, progress=%q", got, err, calls, progress)
 			}
 		})

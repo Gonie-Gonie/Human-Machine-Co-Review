@@ -50,6 +50,8 @@ func startupWindowSize(screens []runtime.Screen) (width, height int, maximise bo
 func initializeWindow(ctx context.Context) {
 	// Always reveal the window, even if monitor enumeration is unavailable.
 	defer runtime.WindowShow(ctx)
+	// Set the native large and small icons before the taskbar sees the window.
+	applyWindowIcons()
 	screens, _ := runtime.ScreenGetAll(ctx)
 	width, height, maximise := startupWindowSize(screens)
 	if maximise {

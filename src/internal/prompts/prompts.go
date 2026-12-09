@@ -102,7 +102,7 @@ func load(fsys fs.FS) (catalog, error) {
 	if err := validateText(c.general); err != nil {
 		return catalog{}, fmt.Errorf("general.json: %w", err)
 	}
-	for _, name := range []string{"응답 형식", "근거 위치", "작성 지시", "개인 검토 지시", "개인 작성 지시", "다듬기 지시"} {
+	for _, name := range []string{"응답 형식", "근거 위치", "작성 지시", "개인 검토 지시", "개인 작성 지시", "다듬기 지시", "공개 진행 안내"} {
 		if _, ok := c.general.lookup(name); !ok {
 			return catalog{}, fmt.Errorf("general.json: %s 지시사항이 필요합니다.", name)
 		}
@@ -125,6 +125,13 @@ func load(fsys fs.FS) (catalog, error) {
 		return catalog{}, fmt.Errorf("criteria.json: missing common")
 	}
 	return c, nil
+}
+
+// PublicProgressInstruction is appended only for APIs and models with a
+// separate assistant commentary phase, not to the final response format.
+func PublicProgressInstruction() string {
+	value, _ := embedded.general.lookup("공개 진행 안내")
+	return value
 }
 
 type Group struct {

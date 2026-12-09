@@ -20,6 +20,81 @@ func commonSelection() prompts.Selection {
 	return prompts.Selection{Common: []string{prompts.Groups()[0].Items[0]}}
 }
 
+func TestReviewSchemaRequiresStructuredSummary(t *testing.T) {
+	properties := reviewSchema()["properties"].(map[string]any)
+	want := map[string]any{
+		"type": "object", "required": []string{"message", "methodologyData", "results"},
+		"additionalProperties": false,
+		"properties": map[string]any{
+			"message": map[string]any{"type": "string"}, "methodologyData": map[string]any{"type": "string"}, "results": map[string]any{"type": "string"},
+		},
+	}
+	if got := properties["summary"]; !reflect.DeepEqual(got, want) {
+		t.Fatalf("summary schema = %+v", got)
+	}
+}
+
+func TestResponsesInstructionsRequestOnlySeparateGPT6Commentary(t *testing.T) {
+	const system = "Return only the requested final review."
+	for _, tc := range []struct {
+		provider, model string
+		wantProgress    bool
+	}{
+		{"openai", "gpt-6.2-sol", true},
+		{"openai", "gpt-6.1-sol-latest", true},
+		{"openai", "gpt-6-luna", true},
+		{"openai", "gpt-5.5-pro", false},
+		{"openai", "gpt-4o", false},
+		{"xai", "grok-4.7", false},
+	} {
+		want := system
+		if tc.wantProgress {
+			want += "\n\n" + prompts.PublicProgressInstruction()
+		}
+		if got := responsesInstructions(tc.provider, tc.model, system); got != want {
+			t.Fatalf("unexpected instruction for %s/%s", tc.provider, tc.model)
+		}
+	}
+	if guidance := prompts.PublicProgressInstruction(); !strings.Contains(guidance, "commentary") || !strings.Contains(guidance, "final_answer") {
+		t.Fatal("progress guidance must distinguish commentary and final output")
+	}
+}
+
+func TestGenerateUsesProviderAndModelForPublicSummaryAlias(t *testing.T) {
+	stream := responsesSSE(
+		`{"type":"response.reasoning_text.delta","output_index":0,"content_index":0,"delta":"summary only on Grok 4.7"}`,
+		`{"type":"response.output_item.added","output_index":1,"item":{"type":"message","phase":"final_answer"}}`,
+		`{"type":"response.output_text.delta","output_index":1,"delta":"Final review"}`,
+		`{"type":"response.completed","response":{"status":"completed"}}`,
+	)
+	for _, tc := range []struct {
+		provider, model string
+		wantSummary     bool
+	}{
+		{"xai", "grok-4.7", true},
+		{"xai", "grok-4.6", false},
+		{"openai", "gpt-6.2-sol", false},
+	} {
+		var thoughts strings.Builder
+		transport := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"text/event-stream"}}, Body: io.NopCloser(strings.NewReader(stream))}, nil
+		})
+		reply, err := generate(t.Context(), transport, tc.provider, tc.model, "medium", "fixture-key", "Input", "Review", outputFormat{}, nil,
+			func(kind, text string) {
+				if kind == "thought" {
+					thoughts.WriteString(text)
+				}
+			})
+		want := ""
+		if tc.wantSummary {
+			want = "summary only on Grok 4.7"
+		}
+		if err != nil || reply != "Final review" || thoughts.String() != want {
+			t.Fatalf("%s/%s: reply=%q, thoughts=%q, err=%v", tc.provider, tc.model, reply, thoughts.String(), err)
+		}
+	}
+}
+
 func TestReviewProtocols(t *testing.T) {
 	const responsesReply = `{"status":"completed","output":[{"type":"reasoning","content":[{"type":"output_text","text":"skip"}]},{"type":"message","phase":"commentary","content":[{"type":"output_text","text":"skip"}]},{"type":"message","content":[{"type":"output_text","text":"검토 의견"}]}]}`
 	selections := []prompts.Selection{commonSelection()}
@@ -48,7 +123,9 @@ func TestReviewProtocols(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				result := prompts.ReviewResult{Summary: "검토 요약"}
+				result := prompts.ReviewResult{Summary: prompts.ReviewSummary{
+					Message: "핵심 메시지", MethodologyData: "실험 방법론과 데이터", Results: "수치 중심 결과",
+				}}
 				for _, group := range []struct {
 					kind  string
 					names []string
@@ -97,12 +174,14 @@ func TestReviewProtocols(t *testing.T) {
 					switch tc.id {
 					case "openai", "xai":
 						reasoning := map[string]any{"effort": "medium"}
+						wantInstructions := instructions
 						if tc.id == "openai" {
 							reasoning["summary"] = "auto"
+							wantInstructions += "\n\n" + prompts.PublicProgressInstruction()
 						}
 						want = map[string]any{
 							"model": tc.model, "store": false, "reasoning": reasoning, "stream": true,
-							"input":             []any{map[string]any{"role": "system", "content": instructions}, map[string]any{"role": "user", "content": user}},
+							"input":             []any{map[string]any{"role": "system", "content": wantInstructions}, map[string]any{"role": "user", "content": user}},
 							"max_output_tokens": float64(16384),
 							"text":              map[string]any{"format": map[string]any{"type": "json_schema", "name": "manuscript_review", "strict": true, "schema": reviewSchema()}},
 						}
@@ -254,6 +333,28 @@ func TestReviewKeepsUnstructuredOrIncompleteAnswer(t *testing.T) {
 	}
 }
 
+func TestReviewKeepsLegacySummaryAsRawAnswer(t *testing.T) {
+	selected := commonSelection()
+	name, err := json.Marshal(selected.Common[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := `{"summary":"Legacy one-paragraph summary","groups":[{"kind":"common","name":` + string(name) + `,"findings":[]}]}`
+	encoded, err := json.Marshal(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	transport := roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+			`{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":` + string(encoded) + `}]}]}`))}, nil
+	})
+	result, err := review(t.Context(), transport, "openai", "gpt-6.2-sol", "default", "fixture",
+		[]prompts.Segment{{ID: "p1", Text: "Manuscript"}}, selected, nil, nil, nil)
+	if err != nil || result.Warning == "" || result.Raw != original || len(result.Groups) != 0 {
+		t.Fatalf("legacy summary was not retained as a raw answer: %+v, %v", result, err)
+	}
+}
+
 func TestSummaryParameterRejectionFallsBackToStreamingAnswer(t *testing.T) {
 	calls := 0
 	var status string
@@ -292,5 +393,23 @@ func TestSummaryParameterRejectionFallsBackToStreamingAnswer(t *testing.T) {
 		})
 	if err != nil || calls != 2 || status == "" || result.Raw != "plain answer" || result.Warning == "" {
 		t.Fatalf("summary compatibility fallback: %+v, %v, %d, %q", result, err, calls, status)
+	}
+}
+
+func TestNonStreamingModelReportsWaitingBeforeNetwork(t *testing.T) {
+	var progress []string
+	transport := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if !reflect.DeepEqual(progress, []string{"status:" + statusNonStreaming}) {
+			t.Fatalf("progress before non-streaming response = %q", progress)
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+			`{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"review"}]}]}`))}, nil
+	})
+	reply, err := generate(t.Context(), transport, "openai", "gpt-5.5-pro", "high", "fixture-key",
+		"Manuscript", "Review", outputFormat{}, nil, func(kind, text string) {
+			progress = append(progress, kind+":"+text)
+		})
+	if err != nil || reply != "review" || !reflect.DeepEqual(progress, []string{"status:" + statusNonStreaming, "answer:review"}) {
+		t.Fatalf("reply=%q, err=%v, progress=%q", reply, err, progress)
 	}
 }

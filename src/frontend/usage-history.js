@@ -139,14 +139,14 @@ export function createUsageHistory() {
 
   function close() {
     loadSequence++;
-    dialog.close();
+    if (dialog.open) dialog.close();
+    return true;
   }
 
-  document.querySelector("#open-usage").addEventListener("click", () => {
-    if (dialog.open) return;
-    dialog.showModal();
+  function open() {
+    dialog.show();
     refresh();
-  });
+  }
   document.querySelector("#close-usage").addEventListener("click", close);
   dialog.addEventListener("cancel", event => { event.preventDefault(); close(); });
   from.addEventListener("input", render);
@@ -158,5 +158,5 @@ export function createUsageHistory() {
     body.scrollTop = top;
   });
   render();
-  return {refreshIfOpen: refresh};
+  return {open, close, refreshIfOpen: refresh};
 }

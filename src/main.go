@@ -16,6 +16,8 @@ import (
 //go:embed frontend
 var frontend embed.FS
 
+const mainWindowClass = "HumanMachineCoReviewWindow"
+
 func main() {
 	assets, err := fs.Sub(frontend, "frontend")
 	if err != nil {
@@ -24,6 +26,7 @@ func main() {
 
 	app := &App{}
 	var windowReady sync.Once
+	defer releaseWindowIcons()
 	err = wails.Run(&options.App{
 		Title:       "Manuscript Review",
 		Width:       1450,
@@ -31,7 +34,7 @@ func main() {
 		MinWidth:    540,
 		MinHeight:   420,
 		StartHidden: true,
-		Windows:     &windows.Options{Theme: windows.Dark, DisableWindowIcon: true},
+		Windows:     &windows.Options{Theme: windows.Dark, WindowClassName: mainWindowClass},
 		AssetServer: &assetserver.Options{Assets: assets, Handler: &app.preview},
 		OnStartup:   app.startup,
 		OnDomReady:  func(ctx context.Context) { windowReady.Do(func() { initializeWindow(ctx) }) },
