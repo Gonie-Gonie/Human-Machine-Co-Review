@@ -2,6 +2,12 @@
 
 Word, PDF, LaTeX 논문을 불러와 선택한 AI 모델에 검토를 요청하는 Windows 데스크톱 앱입니다. Go와 Wails를 사용하며 HTML·CSS·JavaScript 화면이 EXE에 포함됩니다.
 
+## 다운로드
+
+[GitHub Releases](https://github.com/Gonie-Gonie/Human-Machine-Co-Review/releases)에서 최신 버전의 Windows x64 ZIP을 내려받습니다. [v0.1.0 릴리스](https://github.com/Gonie-Gonie/Human-Machine-Co-Review/releases/tag/v0.1.0)의 배포 파일은 `human-machine-co-review-v0.1.0-windows-amd64.zip`과 검증용 `human-machine-co-review-v0.1.0-windows-amd64.zip.sha256`입니다.
+
+ZIP을 풀고 `human-machine-co-review.exe`를 실행하세요. Microsoft Edge WebView2 Runtime이 필요하며 앱 설정에서 사용할 AI 공급자와 개인 API 키를 등록합니다. 실행 파일을 사용하는 데 Go 개발 환경은 필요하지 않습니다. [릴리스 노트](docs/releases/v0.1.0.md) · [변경 이력](CHANGELOG.md)
+
 ## 논문 검토
 
 1. 가운데 폴더 아이콘으로 논문을 열면 왼쪽에 원문이 표시됩니다. 원문, 분석·의견 정리, 최종 작성의 세 패널 사이에서 구분선을 드래그해 너비를 조절할 수 있습니다. 가운데 패널은 분석 결과와 고정폭의 의견 정리 영역으로 나뉩니다. 구분선에 키보드 초점을 두고 좌우 방향키로도 조절할 수 있습니다. 창이 좁으면 가로로 스크롤할 수 있습니다. 시작 창은 화면 배율을 반영한 QHD(2560×1440) 크기이며 해당 크기가 들어가지 않는 모니터에서는 작업 표시줄을 유지하고 최대화합니다.
@@ -75,11 +81,23 @@ Windows에서 Go와 Microsoft Edge WebView2 Runtime을 사용합니다. Go 1.21 
 | `.\run.cmd dev` | 개발 창 실행 및 변경 사항 자동 반영 |
 | `.\run.cmd test` | 문서 추출, 키 저장, 공급자별 요청·응답 테스트 |
 | `.\run.cmd build` | `output/human-machine-co-review.exe` 생성 |
-| `.\run.cmd release` | 테스트와 빌드 후 `output/release/`에 EXE와 라이선스 고지를 담은 ZIP 생성 |
+| `.\run.cmd release` | 테스트와 빌드 후 `output/release/`에 버전별 ZIP과 SHA-256 체크섬 생성 |
 
-릴리스 버전은 `src/wails.json`의 `info.productVersion`에서 관리합니다.
+릴리스 버전은 `src/wails.json`의 `info.productVersion`에서 관리합니다. v0.1.0의 배포 파일을 Windows amd64 환경에서 재현하려면 다음 명령을 실행하세요.
+
+```powershell
+.\run.cmd setup
+.\run.cmd release
+Get-FileHash .\output\release\human-machine-co-review-v0.1.0-windows-amd64.zip -Algorithm SHA256
+```
+
+생성된 `output/release/human-machine-co-review-v0.1.0-windows-amd64.zip.sha256`의 해시와 비교해 ZIP의 무결성을 확인할 수 있습니다. ZIP에는 EXE, `RELEASE_NOTES.md`, `NOTICE.txt` 및 `licenses/` 아래의 번들된 프런트엔드·Go 의존성의 라이선스 고지가 포함됩니다. 원본 릴리스 노트는 `docs/releases/v0.1.0.md`이며 버전별 변경 이력은 `CHANGELOG.md`에 기록합니다.
+
+새 릴리스는 버전 변경과 문서를 커밋·푸시한 다음 같은 커밋에 `v<version>` 태그를 만들고 GitHub Release의 제목·태그·릴리스 노트를 해당 버전과 일치시키세요. 생성한 ZIP과 SHA-256 체크섬을 Release assets에 첨부합니다. 로컬 환경 파일이나 API 키, 사용량 기록은 배포 ZIP에 포함하지 않습니다.
 
 ```text
+CHANGELOG.md             버전별 변경 이력
+docs/releases/           버전별 릴리스 노트
 run.cmd                  Windows 명령 진입점
 scripts/                 설치, 빌드, 릴리스 스크립트
 src/                     앱 코드와 Wails 설정
