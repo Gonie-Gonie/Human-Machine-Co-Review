@@ -45,9 +45,9 @@ func TestReadWord(t *testing.T) {
 	if err := w.Close(); err != nil {
 		t.Fatal(err)
 	}
-	text, err := Read(fixture(t, "article.DOCX", buffer.Bytes()))
-	if err != nil || text != "논문 제목\nx+y\n\n각주\n인용 근거" {
-		t.Fatalf("Read Word = %q, %v", text, err)
+	doc, err := Open(fixture(t, "article.DOCX", buffer.Bytes()))
+	if err != nil || doc.Preview == nil || doc.Text != "논문 제목\nx+y\n\n각주\n인용 근거" {
+		t.Fatalf("unexpected Word document: %v", err)
 	}
 }
 
@@ -60,13 +60,12 @@ func TestReadPDF(t *testing.T) {
 			data := pdftest.Build(1, pdftest.Catalog(2), pdftest.Pages(3),
 				pdftest.Page(2, 4, "<< /Font << /F1 5 0 R >> >>"),
 				pdftest.Stream("", tt.content), pdftest.Helvetica())
-			text, err := Read(fixture(t, "article.pdf", data))
-			if tt.errorPart != "" {
-				if err == nil || !strings.Contains(err.Error(), tt.errorPart) {
-					t.Fatalf("expected %q, got %v", tt.errorPart, err)
-				}
-			} else if err != nil || text != tt.want {
-				t.Fatalf("Read PDF = %q, %v", text, err)
+			doc, err := Open(fixture(t, "article.pdf", data))
+			if err != nil || !bytes.Equal(doc.PDF, data) || doc.Text != tt.want {
+				t.Fatalf("unexpected PDF snapshot or extracted text: %v", err)
+			}
+			if tt.errorPart == "" && doc.TextUnavailable != "" || !strings.Contains(doc.TextUnavailable, tt.errorPart) {
+				t.Fatalf("unexpected analysis status: %q", doc.TextUnavailable)
 			}
 		})
 	}
@@ -74,11 +73,11 @@ func TestReadPDF(t *testing.T) {
 
 func TestReadLaTeX(t *testing.T) {
 	const manuscript = `\section{초록}` + "\n" + `\input{appendix}`
-	text, err := Read(fixture(t, "article.tex", []byte("\uFEFF"+manuscript)))
-	if err != nil || text != manuscript {
-		t.Fatalf("Read TeX = %q, %v", text, err)
+	doc, err := Open(fixture(t, "article.tex", []byte("\uFEFF"+manuscript)))
+	if err != nil || doc.Text != manuscript {
+		t.Fatalf("unexpected LaTeX document: %v", err)
 	}
-	if _, err := Read(fixture(t, "oversized.tex", bytes.Repeat([]byte("x"), MaxTextBytes+1))); !errors.Is(err, errTextLimit) {
+	if _, err := Open(fixture(t, "oversized.tex", bytes.Repeat([]byte("x"), MaxTextBytes+1))); !errors.Is(err, errTextLimit) {
 		t.Fatalf("expected limit error, got %v", err)
 	}
 }
@@ -92,9 +91,9 @@ func TestPDFPageLimitRejectsWholeManuscript(t *testing.T) {
 		objects = append(objects, pdftest.Page(2, 3, "<< /Font << /F1 4 0 R >> >>"))
 	}
 	objects[1] = pdftest.Pages(kids...)
-	text, err := Read(fixture(t, "long.pdf", pdftest.Build(1, objects...)))
-	if err == nil || !strings.Contains(err.Error(), "300") || text != "" {
-		t.Fatalf("expected page limit, got %q, %v", text, err)
+	doc, err := Open(fixture(t, "long.pdf", pdftest.Build(1, objects...)))
+	if err == nil || !strings.Contains(err.Error(), "300") || doc != nil {
+		t.Fatalf("expected page limit, got %v", err)
 	}
 }
 
@@ -113,9 +112,9 @@ func TestInvalidFileGuidance(t *testing.T) {
 		{"draft.pdf", "not a PDF", "PDF"},
 	} {
 		path := fixture(t, tt.name, []byte(tt.contents))
-		text, err := Read(path)
-		if err == nil || !strings.Contains(err.Error(), tt.errorPart) || strings.Contains(err.Error(), path) || text != "" {
-			t.Fatalf("%s returned %q, %v", tt.name, text, err)
+		doc, err := Open(path)
+		if err == nil || !strings.Contains(err.Error(), tt.errorPart) || strings.Contains(err.Error(), path) || doc != nil {
+			t.Fatalf("%s returned %v", tt.name, err)
 		}
 	}
 }

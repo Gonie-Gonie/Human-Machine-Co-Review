@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/Gonie-Gonie/Human-Machine-Co-Review/src/internal/prompts"
 	"golang.org/x/sys/windows"
 )
 
@@ -21,9 +22,13 @@ func TestProtectedSettings(t *testing.T) {
 		t.Fatalf("initial load failed: %v", err)
 	}
 	const secret = "fake-token-used-only-by-this-test"
+	const personal = "Fixture personal instruction, stored alongside the credentials."
 	_, err = s.access(func(data *Data) error {
 		data.Provider, data.Model, data.Effort = "example", "model", "high"
 		data.Keys["example"] = secret
+		data.PersonalInstruction = personal
+		data.ReviewLanguage, data.DraftLanguage = "ko", "ja"
+		data.AppLanguage = "de"
 		return nil
 	})
 	if err != nil {
@@ -34,7 +39,7 @@ func TestProtectedSettings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(original) == 0 || bytes.Contains(original, []byte(secret)) {
+	if len(original) == 0 || bytes.Contains(original, []byte(secret)) || bytes.Contains(original, []byte(personal)) {
 		t.Fatal("expected encrypted settings on disk")
 	}
 	descriptor, err := windows.GetNamedSecurityInfo(dir, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
@@ -46,7 +51,7 @@ func TestProtectedSettings(t *testing.T) {
 		t.Fatal("store directory must have a protected DACL")
 	}
 	got, err := store(dir).access(nil)
-	if err != nil || got.Keys["example"] != secret || got.Provider != "example" || got.Model != "model" || got.Effort != "high" {
+	if err != nil || got.Keys["example"] != secret || got.Provider != "example" || got.Model != "model" || got.Effort != "high" || got.PersonalInstruction != personal || got.ReviewLanguage != "ko" || got.DraftLanguage != "ja" || got.AppLanguage != "de" {
 		t.Fatalf("protected settings did not round-trip: %v", err)
 	}
 	rejected := errors.New("cancel")
@@ -77,9 +82,11 @@ func TestProtectedSettings(t *testing.T) {
 
 func TestSeparateProcessReadsProtectedRecord(t *testing.T) {
 	const testDir = "HMCR_SETTINGS_CHILD_TEST_DIR"
+	const personal = "Keep reviews concise.\nSI units."
+	item := prompts.CustomItem{Name: "Units", Instruction: "Check the table units."}
 	if dir := os.Getenv(testDir); dir != "" {
 		data, err := store(dir).access(nil)
-		if err != nil || data.Keys["provider"] != "restart-test" {
+		if err != nil || data.Keys["provider"] != "restart-test" || len(data.CustomItems) != 1 || data.CustomItems[0] != item || data.PersonalInstruction != personal {
 			t.Fatal("failed to reload protected record in a new process")
 		}
 		return
@@ -87,6 +94,8 @@ func TestSeparateProcessReadsProtectedRecord(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "app")
 	_, err := store(dir).access(func(data *Data) error {
 		data.Keys["provider"] = "restart-test"
+		data.CustomItems = []prompts.CustomItem{item}
+		data.PersonalInstruction = personal
 		return nil
 	})
 	if err != nil {

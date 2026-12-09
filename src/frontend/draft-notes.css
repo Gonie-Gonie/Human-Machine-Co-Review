@@ -1,0 +1,63 @@
+#draft-document { position: relative; min-width: 0; }
+#draft-document.has-notes { padding-right: 28px; }
+#draft-comment-layer { position: absolute; inset: 0; pointer-events: none; }
+.draft-note-highlight {
+  position: absolute;
+  background: rgb(228 183 74 / 22%);
+  border-bottom: 1px solid #b38b31;
+  pointer-events: none;
+}
+.draft-note-marker {
+  position: absolute;
+  right: 0;
+  width: 22px;
+  height: 20px;
+  border: 1px solid #b69a56;
+  background: #fff9e7;
+  color: #785d24;
+  font: 600 11px/1 "Segoe UI", sans-serif;
+  pointer-events: auto;
+}
+.draft-note-marker::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  bottom: -4px;
+  width: 5px;
+  height: 5px;
+  border-bottom: 1px solid #b69a56;
+  border-left: 1px solid #b69a56;
+  background: #fff9e7;
+  transform: skewY(-35deg);
+}
+.draft-note-marker:hover:enabled, .draft-note-marker.active { background: #f0ddaa; }
+#draft-add-note {
+  position: fixed; z-index: 14;
+  width: 34px; height: 34px;
+  border: 1px solid #87898d;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%);
+}
+#draft-note-popup {
+  position: fixed; z-index: 15;
+  width: min(300px, calc(100vw - 16px));
+  max-height: min(300px, calc(100vh - 16px));
+  padding: 9px;
+  overflow: auto;
+  border: 1px solid #a2a3a5; border-radius: 3px;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 16%);
+  background: #fff; font-size: 13px; line-height: 1.5;
+}
+#draft-note-popup p { text-align: justify; white-space: pre-wrap; overflow-wrap: anywhere; }
+#draft-note-popup textarea, #polish-overall {
+  width: 100%; min-width: 0; min-height: 54px;
+  padding: 7px 8px;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: #fff; color: inherit; font-size: 13px; line-height: 1.5; resize: vertical;
+}
+#draft-note-popup textarea { display: block; min-height: 74px; }
+.draft-note-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 7px; }
+.draft-note-actions button { width: 30px; height: 30px; }
+.draft-note-actions button svg { width: 17px; height: 17px; }
+#polish-notes { flex: none; padding: 8px 12px; border-top: 1px solid var(--line); }
+#polish-overall { display: block; max-height: 150px; }

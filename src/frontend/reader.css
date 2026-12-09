@@ -1,0 +1,36 @@
+@import url("./pdf-reader.css");
+@import url("./manuscript.css");
+
+.plain-sheet {
+  box-sizing: border-box;
+  max-width: 760px;
+  min-height: 85vh;
+  margin: 14px auto;
+  padding: clamp(20px, 4vw, 56px);
+  border: 1px solid #d0d1d2;
+  background: white;
+  color: #202124;
+  font: 16px/1.75 Georgia, "Batang", "Malgun Gothic", serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reader-notice {
+  margin-bottom: 1em;
+  color: #56585b;
+  font: 13px/1.5 "Segoe UI", "Malgun Gothic", sans-serif;
+}
+
+#reader { position: relative; }
+::highlight(manuscript-reference) { background-color: #ffe16a; color: inherit; }
+.manuscript-highlight-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.manuscript-highlight-overlay span {
+  position: absolute;
+  background: rgb(255 205 0 / 38%);
+}

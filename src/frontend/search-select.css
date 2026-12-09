@@ -1,0 +1,34 @@
+.search-select { min-width: 0; width: 100%; }
+#source-footer .journal-select { flex: 0 1 220px; min-width: 0; }
+.search-select-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; width: 100%; min-width: 0; height: 34px; padding: 0 8px;
+  border: 1px solid #919397; border-radius: 2px; background: #fff; color: inherit;
+  text-align: left; font-size: 14px;
+}
+.journal-select .search-select-trigger { padding: 0 6px; font-size: 13px; border-color: var(--line); }
+.search-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-select-trigger::after {
+  content: ""; flex: none; width: 6px; height: 6px;
+  border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); opacity: .7;
+}
+.search-select-trigger[aria-expanded=true] { border-color: #85878a; }
+.search-select-popup {
+  position: fixed; inset: auto; z-index: 30; box-sizing: border-box; margin: 0;
+  display: flex; flex-direction: column; min-height: 0;
+  padding: 6px; gap: 4px; overflow: hidden;
+  color: #202124; background: #fff; border: 1px solid #919397; border-radius: 3px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 16%);
+  font: 13px/1.4 "Segoe UI", "Malgun Gothic", sans-serif;
+}
+.search-select-popup::backdrop { background: transparent; pointer-events: none; }
+.search-select-filter {
+  display: block; flex: none; box-sizing: border-box; width: 100%; height: 31px;
+  padding: 3px 7px; border: 1px solid #b6b8bb; border-radius: 2px;
+  color: inherit; background: #fff; font: inherit;
+}
+.search-select-options { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.search-select-option { padding: 6px 22px 6px 7px; min-height: 29px; cursor: pointer; position: relative; overflow-wrap: anywhere; }
+.search-select-option[aria-selected=true]::after { content: "✓"; position: absolute; right: 7px; top: 6px; color: #495e53; }
+.search-select-option.is-active { background: #e5e7e9; }
+.search-select-empty { margin: 2px 0; padding: 8px 7px; color: var(--muted); }

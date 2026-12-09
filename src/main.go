@@ -1,9 +1,11 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"io/fs"
 	"log"
+	"sync"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -21,15 +23,18 @@ func main() {
 	}
 
 	app := &App{}
+	var windowReady sync.Once
 	err = wails.Run(&options.App{
-		Title:       "논문 검토",
-		Width:       1000,
-		Height:      740,
+		Title:       "Manuscript Review",
+		Width:       1450,
+		Height:      820,
 		MinWidth:    540,
 		MinHeight:   420,
+		StartHidden: true,
 		Windows:     &windows.Options{Theme: windows.Dark, DisableWindowIcon: true},
-		AssetServer: &assetserver.Options{Assets: assets},
+		AssetServer: &assetserver.Options{Assets: assets, Handler: &app.preview},
 		OnStartup:   app.startup,
+		OnDomReady:  func(ctx context.Context) { windowReady.Do(func() { initializeWindow(ctx) }) },
 		Bind:        []any{app},
 	})
 	if err != nil {

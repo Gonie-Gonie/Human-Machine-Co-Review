@@ -1,0 +1,107 @@
+#review-text { font-size: 14px; line-height: 1.55; white-space: normal; }
+.panel-waiting {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.panel-waiting svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: #8d9093;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#result.showing-progress { display: grid; place-items: safe center; }
+#result.showing-progress #review-text { min-width: 0; width: 100%; }
+.review-progress { text-align: center; min-width: 0; }
+.review-progress h3 { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
+.review-progress-phase { color: var(--muted); font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
+.review-raw { text-align: justify; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-warning, #draft-warning { padding: 9px 11px; margin-bottom: 14px; border-left: 3px solid #b47812; color: #855500; background: #fff8e7; }
+.review-summary { margin-bottom: 20px; }
+.review-summary h3, .finding-group h3 { font-size: 13px; margin: 0 0 8px; font-weight: 700; }
+.review-summary p, .finding-fields dd, .reference-list { white-space: pre-wrap; }
+.review-summary p, .finding-fields dd { text-align: justify; font-weight: 400; }
+.finding-group { margin-top: 18px; }
+.finding-group > h3 { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.finding-group > h3::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.finding-card { margin-top: 8px; padding: 11px 12px; border: 1px solid #c5c6c8; border-radius: 3px; cursor: pointer; }
+.finding-card:hover { border-color: #73767a; }
+.finding-card.selected { border-color: #b47812; box-shadow: inset 3px 0 #c18821; background: #fffdf8; }
+.finding-card[data-decision=accept] { background: #f1f6ef; border-color: #86a38a; }
+.finding-card[data-decision=reject] { background: #f9eeee; border-color: #c39b98; }
+.finding-card.selected[data-decision=accept] { box-shadow: inset 3px 0 #63846a; }
+.finding-card.selected[data-decision=reject] { box-shadow: inset 3px 0 #ad7370; }
+.finding-header { display: flex; align-items: flex-start; gap: 6px; }
+.finding-decision { display: flex; gap: 3px; flex: none; }
+.decision-button { width: 25px; height: 25px; border-color: #c6c8ca; }
+.decision-button svg { width: 16px; height: 16px; }
+.decision-button[data-decision=accept] { color: #476e4d; }
+.decision-button[data-decision=reject] { color: #925856; }
+.decision-button[data-decision=accept][aria-pressed=false]:hover:enabled { background: #d9e8d6; border-color: #86a38a; }
+.decision-button[data-decision=reject][aria-pressed=false]:hover:enabled { background: #f0dcdc; border-color: #c39b98; }
+.decision-button[data-decision=accept][aria-pressed=true] { background: #56785b; border-color: #56785b; color: #fff; }
+.decision-button[data-decision=reject][aria-pressed=true] { background: #a35f5b; border-color: #a35f5b; color: #fff; }
+#decision-summary { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 7px; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+#decision-summary span { white-space: nowrap; }
+#decision-summary [data-count=accept] { color: #476e4d; }
+#decision-summary [data-count=reject] { color: #925856; }
+.finding-heading { display: block; font-size: 14px; font-weight: 700; text-align: left; width: 100%; padding: 0 0 4px; overflow-wrap: anywhere; }
+.finding-header .finding-heading { flex: 1; min-width: 0; width: auto; }
+.finding-heading:hover:enabled { background: transparent; text-decoration: underline; }
+.finding-fields { margin: 8px 0 0; }
+.finding-fields dt { font-size: 13px; color: #303438; font-weight: 700; margin-top: 12px; }
+.finding-fields dt:not(:first-child) { border-top: 1px solid rgb(80 84 88 / 14%); padding-top: 10px; }
+.finding-fields dd { margin: 4px 0 0; overflow-wrap: anywhere; line-height: 1.65; }
+.reference-heading { margin: 13px 0 4px; padding-top: 10px; border-top: 1px solid rgb(80 84 88 / 14%); text-align: left; font-size: 13px; color: #303438; font-weight: 700; }
+.reference-list { list-style: none; padding: 0; margin: 0; }
+.reference-link { display: flex; align-items: baseline; gap: 7px; width: 100%; text-align: left; padding: 4px 0; border-radius: 2px; overflow-wrap: anywhere; }
+.reference-number, .reference-marker {
+  display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0;
+  border: 1px solid #a8731b; border-radius: 50%; background: #fff8e7; color: #764708;
+  font-size: 11px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.reference-summary { min-width: 0; font-size: 13px; }
+.no-findings { font-size: 12px; color: var(--muted); }
+.reference-link.unlinked { color: var(--muted); opacity: .75; cursor: default; }
+.reference-link.unlinked:hover { background: transparent; }
+.reference-link.unlinked .reference-number { border-color: #a3a4a5; color: var(--muted); background: transparent; }
+.finding-comment { display: block; width: 100%; min-height: 48px; margin: 12px 0 0; padding: 6px 8px; resize: vertical; border: 1px solid #c5c6c8; border-radius: 2px; color: inherit; background: #fff; font-size: 13px; line-height: 1.5; }
+.reference-tooltip {
+  position: fixed; z-index: 20; width: max-content; max-width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 16px);
+  overflow: hidden; padding: 10px 12px; border: 1px solid #57595d; border-radius: 3px;
+  background: var(--shell); color: #fff; font-size: 13px; line-height: 1.55; white-space: pre-wrap;
+  overflow-wrap: anywhere; pointer-events: none; box-shadow: 0 3px 12px rgba(0,0,0,.13);
+}
+.reference-tooltip-location { margin-bottom: 4px; color: #d4d4d6; font-size: 12px; }
+.reference-tooltip p { text-align: justify; }
+
+#reference-rail {
+  flex: 0 0 34px; width: 34px; position: relative; background: #e2e2e2;
+  border-left: 1px solid #c4c5c7;
+}
+.reference-marker {
+  position: absolute; right: 2px; transform: translateY(-50%);
+}
+.reference-marker::before {
+  content: ""; position: absolute; left: -10px; top: calc(50% + var(--tick-offset, 0px));
+  width: 8px; height: 2px; background: #b47812; transform: translateY(-50%); pointer-events: none;
+}
+.reference-marker::after {
+  content: ""; position: absolute; left: -3px; top: min(50%, calc(50% + var(--tick-offset, 0px)));
+  width: 1px; height: max(var(--tick-offset, 0px), calc(-1 * var(--tick-offset, 0px)));
+  background: #b47812; pointer-events: none;
+}
+.reference-marker:hover:enabled, .reference-marker:focus-visible { background: #805100; color: #fff; z-index: 1; }

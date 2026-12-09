@@ -7,6 +7,8 @@ try {
         'setup'   { & "$PSScriptRoot\setup.ps1" }
         'dev'     {
             Assert-Wails
+            Invoke-InSource go @('test', './internal/prompts')
+            Prepare-AppIcon
             Invoke-InSource $WailsExe @('dev', '-nosyncgomod')
         }
         'test'    { Invoke-InSource go @('test', './...') }

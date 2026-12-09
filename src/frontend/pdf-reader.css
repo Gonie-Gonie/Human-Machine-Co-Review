@@ -1,0 +1,64 @@
+.pdf-pages {
+  margin: 12px auto;
+  overflow-anchor: none;
+}
+.pdf-sheet {
+  position: relative;
+  width: 100%;
+  margin: 0 0 12px;
+  overflow: hidden;
+  background: white;
+  outline: 1px solid #d0d1d3;
+}
+.pdf-sheet > canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The text layer uses PDF.js page coordinates for selection and assistive technology. */
+.pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+}
+.pdf-text-layer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  user-select: text;
+  transform-origin: 0 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height, 0px));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+}
+.pdf-text-layer ::selection {
+  color: transparent;
+  background: rgb(0 92 180 / 30%);
+}
+.pdf-text-layer[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.pdf-text-layer[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.pdf-text-layer[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+.pdf-reference-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.pdf-reference-layer span {
+  position: absolute;
+  background: #ffdf76;
+}

@@ -11,6 +11,11 @@ import (
 	"github.com/giraffesyo/pdf"
 )
 
+var (
+	errPDFLocked = errors.New("잠금을 해제한 PDF를 여세요.")
+	errPageLimit = errors.New("PDF를 300쪽 이하로 나누어 여세요.")
+)
+
 func readPDF(source *io.SectionReader) (string, error) {
 	const pageLimit = 300
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -49,13 +54,13 @@ func readPDF(source *io.SectionReader) (string, error) {
 	case errors.Is(err, errTextLimit):
 		return "", errTextLimit
 	case errors.Is(err, pdf.ErrPasswordRequired):
-		return "", errors.New("잠금을 해제한 PDF를 여세요.")
+		return "", errPDFLocked
 	case errors.Is(err, context.DeadlineExceeded):
 		return "", errors.New("읽기 시간 초과. PDF를 나누어 여세요.")
 	case err != nil:
-		return "", errors.New("PDF를 읽을 수 없습니다. 원본 파일을 여세요.")
+		return "", errors.New("분석할 텍스트를 추출할 수 없습니다.")
 	case doc.PageCount > pageLimit:
-		return "", errors.New("PDF를 300쪽 이하로 나누어 여세요.")
+		return "", errPageLimit
 	case !hasText:
 		return "", errors.New("텍스트가 없습니다. OCR을 적용한 PDF를 여세요.")
 	}

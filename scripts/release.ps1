@@ -20,6 +20,13 @@ try {
     try {
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $OutputDir $exeName), $exeName) | Out-Null
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $SourceDir 'internal\paper\NOTICE.txt'), 'NOTICE.txt') | Out-Null
+        $vendor = Join-Path $SourceDir 'frontend\vendor'
+        $notices = Get-ChildItem -LiteralPath $vendor -Recurse -File |
+            Where-Object { $_.Name -match '^(LICENSE|NOTICE|COPYING)' }
+        foreach ($notice in $notices) {
+            $relative = $notice.FullName.Substring($vendor.Length + 1).Replace('\', '/')
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $notice.FullName, "licenses/$relative") | Out-Null
+        }
     } finally {
         $zip.Dispose()
     }

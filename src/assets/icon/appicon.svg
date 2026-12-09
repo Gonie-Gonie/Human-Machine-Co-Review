@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Human–Machine Co-Review</title>
+  <rect x="10" y="10" width="236" height="236" rx="46" fill="#26333d"/>
+  <path d="M68 38h69l42 42v113a15 15 0 0 1-15 15H68a15 15 0 0 1-15-15V53a15 15 0 0 1 15-15Z" fill="#f5f7f8"/>
+  <path d="M137 38v42h42Z" fill="#aebcc4"/>
+  <path d="M78 103h69M78 125h48M78 147h32" stroke="#52636e" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="174" cy="177" r="45" fill="#287e78" stroke="#26333d" stroke-width="9"/>
+  <path d="m151 176 15 15 30-31" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

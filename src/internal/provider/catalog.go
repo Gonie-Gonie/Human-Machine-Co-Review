@@ -3,7 +3,9 @@ package provider
 
 import (
 	"errors"
+	"regexp"
 	"slices"
+	"strings"
 )
 
 type Provider struct {
@@ -20,29 +22,32 @@ type Model struct {
 
 // Catalog is also the backend allowlist. The first entry at each level is the UI default.
 func Catalog() []Provider {
-	full := []string{"default", "low", "medium", "high", "xhigh", "max"}
 	return []Provider{
-		{ID: "openai", Name: "OpenAI", Models: []Model{
-			{"gpt-6.2-sol", "GPT-6.2 Sol", full},
-			{"gpt-6.2-astra", "GPT-6.2 Astra", full},
-		}},
-		{ID: "google", Name: "Google", Models: []Model{
-			{"gemini-3.8-flash", "Gemini 3.8 Flash", []string{"default", "low", "medium", "high"}},
-			{"gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", []string{"default", "minimal", "low", "medium", "high"}},
-		}},
-		{ID: "anthropic", Name: "Anthropic", Models: []Model{
-			{"claude-sonnet-5-5", "Claude Sonnet 5.5", full},
-			{"claude-opus-5-5", "Claude Opus 5.5", full},
-		}},
-		{ID: "xai", Name: "xAI", Models: []Model{
-			{"grok-4.7", "Grok 4.7", []string{"default", "low", "medium", "high", "xhigh"}},
-			{"grok-4.3", "Grok 4.3", []string{"default", "none", "low", "medium"}},
-		}},
+		{ID: "openai", Name: "OpenAI", Models: openAIModels()},
+		{ID: "google", Name: "Google", Models: googleModels()},
+		{ID: "anthropic", Name: "Anthropic", Models: anthropicModels()},
+		{ID: "xai", Name: "xAI", Models: xAIModels()},
 	}
 }
 
-func Validate(providerID, modelID, effort string) error {
-	for _, p := range Catalog() {
+// ModelLists contains the last model listing obtained with each saved credential.
+type ModelLists map[string][]Model
+
+func (lists ModelLists) Providers() []Provider {
+	providers := Catalog()
+	for i, p := range providers {
+		if models := lists[p.ID]; len(models) > 0 {
+			providers[i].Models = models
+		}
+	}
+	return providers
+}
+
+func (lists ModelLists) Validate(providerID, modelID, effort string) error {
+	if !validModelID(modelID) {
+		return errors.New("모델 ID를 확인하세요.")
+	}
+	for _, p := range lists.Providers() {
 		if p.ID != providerID {
 			continue
 		}
@@ -53,4 +58,28 @@ func Validate(providerID, modelID, effort string) error {
 		}
 	}
 	return errors.New("회사, 모델, 추론 수준을 확인하세요.")
+}
+
+// IDs can contain colons in OpenAI fine-tunes. Google IDs become a single URL path segment.
+var modelIDPattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:-]*$`)
+var modelDate = regexp.MustCompile(`-(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{8})$`)
+
+func validModelID(id string) bool { return modelIDPattern.MatchString(id) }
+
+func modelForID(id, label string, choices []Model) Model {
+	base := modelDate.ReplaceAllString(id, "")
+	for _, choice := range choices {
+		if choice.ID == id {
+			return choice
+		}
+	}
+	for _, choice := range choices {
+		if base != id && choice.ID == base {
+			return Model{id, id, choice.Efforts}
+		}
+	}
+	if strings.TrimSpace(label) == "" {
+		label = id
+	}
+	return Model{id, label, []string{"default"}}
 }

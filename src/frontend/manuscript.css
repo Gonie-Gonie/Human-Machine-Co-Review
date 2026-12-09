@@ -1,0 +1,39 @@
+.manuscript-sheet {
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), 54rem);
+  min-height: min(120vw, 65rem);
+  margin: 12px auto;
+  padding: clamp(18px, 5%, 64px);
+  background: white;
+  color: #17181a;
+  border: 1px solid #b9bbbe;
+  font: 16px/1.75 Georgia, "Batang", "Malgun Gothic", serif;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.manuscript-sheet p { margin: 0 0 .7em; white-space: pre-wrap; }
+.manuscript-sheet h1, .manuscript-sheet h2, .manuscript-sheet h3,
+.manuscript-sheet h4, .manuscript-sheet h5, .manuscript-sheet h6 {
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+  line-height: 1.35;
+  margin: 1.1em 0 .45em;
+}
+.manuscript-sheet h1 { font-size: 1.65em; }
+.manuscript-sheet h2 { font-size: 1.3em; }
+.manuscript-sheet h3 { font-size: 1.13em; }
+.manuscript-sheet > :first-child { margin-top: 0; }
+.manuscript-sheet address { font-style: normal; }
+.manuscript-sheet img { display: block; max-width: 100%; height: auto; margin: .6em auto; }
+.manuscript-sheet table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+.manuscript-sheet td { border: 1px solid #b9bbbe; padding: .25em .45em; vertical-align: top; }
+.manuscript-sheet td p:last-child { margin: 0; }
+.manuscript-sheet .centered { text-align: center; }
+.manuscript-sheet .word-item { display: list-item; margin-left: 1.7em; }
+.manuscript-sheet math { font-family: "Cambria Math", math; }
+.manuscript-sheet .equation, .manuscript-sheet math[display=block] {
+  max-width: 100%; overflow-x: auto; padding: .4em 0;
+}
+.manuscript-sheet .literal-math, .manuscript-sheet pre, .manuscript-sheet code {
+  font: .9em/1.5 Consolas, monospace; white-space: pre-wrap;
+}
+.manuscript-plain { white-space: pre-wrap; }

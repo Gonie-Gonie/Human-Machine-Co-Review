@@ -1,0 +1,57 @@
+#workspace {
+  --divider-width: 12px;
+  --board-width: 240px;
+  grid-template-columns: var(--panel-columns, minmax(340px, 3.6fr) var(--divider-width) minmax(480px, 4.2fr) var(--divider-width) minmax(220px, 2.2fr));
+  gap: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+#workspace > section {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#workspace > [role="separator"] {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  background: #e6e6e6;
+}
+
+#workspace > [role="separator"]::before, #workspace > [role="separator"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#workspace > [role="separator"]::before {
+  inset-block: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+#workspace > [role="separator"]::after {
+  top: calc(50% - 14px);
+  width: 3px;
+  height: 28px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+
+#workspace > [role="separator"]:hover::before,
+#workspace > [role="separator"]:focus-visible::before,
+#workspace > [role="separator"].active::before {
+  width: 2px;
+  background: currentColor;
+}
+
+#workspace > [role="separator"]:focus-visible { outline-offset: -2px; }
+#workspace.resizing { user-select: none; }
+
+@media (pointer: coarse) {
+  #workspace { --divider-width: 22px; }
+}
